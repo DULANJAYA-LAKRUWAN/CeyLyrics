@@ -18,7 +18,7 @@ import {
   Sparkles,
   Award
 } from 'lucide-react';
-import { MOCK_SONGS } from '@/data/mockData';
+import { MOCK_SONGS, Song } from '@/data/mockData';
 import { LyricsViewer } from '@/components/LyricsViewer';
 import { ChordStudioViewer } from '@/components/ChordStudioViewer';
 import { KaraokePlayer } from '@/components/KaraokePlayer';
@@ -33,7 +33,30 @@ export default function SongDetailPage({ params, searchParams }: SongPageProps) 
   const { slug } = use(params);
   const { tab } = use(searchParams);
 
-  const song = MOCK_SONGS.find(s => s.slug === slug) || MOCK_SONGS[0];
+  const [song, setSong] = useState<Song>(() => {
+    return MOCK_SONGS.find(s => s.slug === slug) || MOCK_SONGS[0];
+  });
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    const local = MOCK_SONGS.find(s => s.slug === slug);
+    if (local) {
+      setSong(local);
+      return;
+    }
+
+    setIsLoading(true);
+    fetch(`/api/songs/${slug}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.song) {
+          setSong(data.song);
+        }
+      })
+      .catch(err => console.error('Failed to load song:', err))
+      .finally(() => setIsLoading(false));
+  }, [slug]);
+
   const [activeTab, setActiveTab] = useState<'lyrics' | 'chords' | 'karaoke' | 'story'>(
     (tab as any) || 'lyrics'
   );

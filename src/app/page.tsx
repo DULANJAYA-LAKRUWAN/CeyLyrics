@@ -15,7 +15,8 @@ import {
   Users,
   ShieldCheck,
   Zap,
-  Globe
+  Globe,
+  Volume2
 } from 'lucide-react';
 import { MOCK_SONGS, MOCK_ARTISTS, MOCK_ARTICLES } from '@/data/mockData';
 
@@ -142,11 +143,18 @@ export default function HomePage() {
               className="glass-panel glass-panel-hover rounded-2xl p-5 border border-white/10 flex flex-col justify-between space-y-4"
             >
               <div className="flex items-start gap-4">
-                <img
-                  src={song.coverUrl}
-                  alt={song.titleEn}
-                  className="w-20 h-20 rounded-xl object-cover shadow-lg shrink-0 border border-white/10"
-                />
+                <div className="relative shrink-0">
+                  <img
+                    src={song.coverUrl}
+                    alt={song.titleEn}
+                    className="w-20 h-20 rounded-xl object-cover shadow-lg shrink-0 border border-white/10"
+                  />
+                  {song.audioUrl && (
+                    <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-slate-950 p-1 rounded-full shadow-lg" title="Real Audio Playback available">
+                      <Volume2 className="w-3 h-3" />
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-1 min-w-0 flex-1">
                   <span className="px-2 py-0.5 bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 rounded text-[10px] font-bold">
                     {song.genre}

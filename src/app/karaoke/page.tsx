@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Mic2, Play, Sparkles } from 'lucide-react';
+import { Mic2, Play, Sparkles, Volume2 } from 'lucide-react';
 import { MOCK_SONGS } from '@/data/mockData';
 
 export default function KaraokeHubPage() {
@@ -16,19 +16,33 @@ export default function KaraokeHubPage() {
           Karaoke Studio & Stage Player
         </h1>
         <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
-          Sing along with time-synchronized Sinhala & English transliterated lyrics. Adjust pitch tempo, control playback, and enter fullscreen stage mode.
+          Sing along with time-synchronized Sinhala & English transliterated lyrics. Adjust pitch tempo, control playback, and enter fullscreen stage mode with master audio support.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {MOCK_SONGS.map((song) => (
-          <div key={song.id} className="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
-            <div className="flex items-center gap-4">
-              <img src={song.coverUrl} alt={song.titleEn} className="w-16 h-16 rounded-xl object-cover" />
-              <div>
-                <h3 className="text-base font-bold text-white">{song.titleEn}</h3>
-                <p className="text-xs font-sinhala text-emerald-400">{song.titleSi}</p>
-                <span className="text-[10px] text-slate-400 font-mono">Time Sync Ready</span>
+          <div key={song.id} className="glass-panel rounded-2xl p-6 border border-white/10 space-y-4 flex flex-col justify-between">
+            <div className="flex items-start gap-4">
+              <div className="relative shrink-0">
+                <img src={song.coverUrl} alt={song.titleEn} className="w-16 h-16 rounded-xl object-cover" />
+                {song.audioUrl && (
+                  <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-slate-950 p-1 rounded-full shadow-md" title="Master Audio Track">
+                    <Volume2 className="w-3 h-3" />
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-white truncate">{song.titleEn}</h3>
+                <p className="text-xs font-sinhala text-emerald-400 truncate">{song.titleSi}</p>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="text-[10px] text-slate-400 font-mono">Time Sync Ready</span>
+                  {song.audioUrl && (
+                    <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/30 font-bold">
+                      Real Audio
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 

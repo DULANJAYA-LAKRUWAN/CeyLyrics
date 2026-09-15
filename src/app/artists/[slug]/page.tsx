@@ -1,10 +1,10 @@
 'use client';
 
-import React, { use } from 'react';
+import React, { use, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, Award, Music, Sparkles, Calendar, Globe, ArrowRight } from 'lucide-react';
-import { MOCK_ARTISTS, MOCK_SONGS } from '@/data/mockData';
+import { ShieldCheck, Award, Music, Sparkles, Calendar, Globe, ArrowRight, Guitar, Mic2 } from 'lucide-react';
+import { MOCK_ARTISTS, MOCK_SONGS, Song } from '@/data/mockData';
 
 interface ArtistPageProps {
   params: Promise<{ slug: string }>;
@@ -18,9 +18,26 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
     notFound();
   }
 
-  const artistSongs = MOCK_SONGS.filter(
-    s => s.artists.some(a => a.slug === artist.slug) || s.composers.some(c => c.slug === artist.slug)
-  );
+  const [artistSongs, setArtistSongs] = useState<Song[]>(() => {
+    return MOCK_SONGS.filter(
+      s => s.artists.some(a => a.slug === artist.slug) || s.composers.some(c => c.slug === artist.slug)
+    );
+  });
+  const [isLoadingSongs, setIsLoadingSongs] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsLoadingSongs(true);
+    fetch(`/api/songs?artist=${encodeURIComponent(artist.slug)}&limit=100`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.songs && data.songs.length > 0) {
+          setArtistSongs(data.songs);
+        }
+      })
+      .catch(err => console.error('Error loading artist songs:', err))
+      .finally(() => setIsLoadingSongs(false));
+  }, [artist.slug]);
+
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">

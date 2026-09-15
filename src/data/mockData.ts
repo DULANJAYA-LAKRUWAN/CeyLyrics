@@ -214,6 +214,68 @@ export const MOCK_ARTISTS: ArtistProfile[] = [
       youtube: "https://youtube.com",
       instagram: "https://instagram.com"
     }
+  },
+  {
+    id: "art-6",
+    slug: "sesandu-dineth",
+    nameEn: "Sesandu Dineth",
+    nameSi: "සෙසදු දිනෙත්",
+    primaryRole: "Singer",
+    biography: "Sesandu Dineth is a contemporary Sri Lankan indie vocalist, lyricist, and composer known for deeply atmospheric, melancholic ballads including the 2026 release 'Mandarame'.",
+    photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=80",
+    coverPhotoUrl: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=1200&auto=format&fit=crop&q=80",
+    birthYear: 2002,
+    isVerified: true,
+    awards: ["Emerging Indie Songwriter 2026", "Trending Sri Lankan Ballad Award"],
+    popularSongsCount: 12,
+    monthlyListeners: "140K",
+    aiSummary: "Modern indie artist known for evocative poetry capturing monsoon longings, acoustic textures, and heartfelt melodies.",
+    genres: ["Indie Pop", "Melancholic Ballad", "Acoustic"],
+    socialLinks: {
+      instagram: "https://www.instagram.com/sesandu_dineth/"
+    }
+  },
+  {
+    id: "art-7",
+    slug: "clarence-wijewardena",
+    nameEn: "Clarence Wijewardena",
+    nameSi: "ක්ලැරන්ස් විජේවර්ධන",
+    primaryRole: "Composer",
+    biography: "Clarence Wijewardena (1943–1996) is widely honored as the 'Father of Sri Lankan Pop Music', having pioneered Sinhala pop with electric guitars and catchy Western-influenced beats with groups like The Moonstones and The Golden Chimes.",
+    photoUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80",
+    coverPhotoUrl: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&auto=format&fit=crop&q=80",
+    birthYear: 1943,
+    deathYear: 1996,
+    isVerified: true,
+    awards: ["Father of Sinhala Pop Legend Award", "National Cultural Honors"],
+    popularSongsCount: 300,
+    monthlyListeners: "780K",
+    aiSummary: "The pioneer who introduced the electric guitar and pop syncopations into Sinhala music, forever transforming the island's sonic landscape.",
+    genres: ["Sinhala Pop", "Calypso", "Pop Rock"],
+    socialLinks: {
+      wikipedia: "https://en.wikipedia.org/wiki/Clarence_Wijewardena"
+    }
+  },
+  {
+    id: "art-8",
+    slug: "milton-mallawarachchi",
+    nameEn: "Milton Mallawarachchi",
+    nameSi: "මිල්ටන් මල්ලවරාච්චි",
+    primaryRole: "Singer",
+    biography: "Milton Mallawarachchi (1944–1998) was one of the most prolific and beloved romantic vocalists in Sri Lankan history, recording hundreds of unforgettable romantic anthems that remain ubiquitous across the island.",
+    photoUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&auto=format&fit=crop&q=80",
+    coverPhotoUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&auto=format&fit=crop&q=80",
+    birthYear: 1944,
+    deathYear: 1998,
+    isVerified: true,
+    awards: ["King of Sri Lankan Romantic Pop", "Sarasaviya Lifetime Music Award"],
+    popularSongsCount: 420,
+    monthlyListeners: "920K",
+    aiSummary: "Iconic romantic balladeer known for velvety, emotive vocals and timeless classics written by Sri Lanka's greatest lyricists.",
+    genres: ["Romantic Pop", "Sarala Gee"],
+    socialLinks: {
+      spotify: "https://open.spotify.com"
+    }
   }
 ];
 
@@ -723,6 +785,462 @@ I have loved you, claiming you as mine...`,
 [C#m]නෙතු සදහා ඔබෙ [A]රූපෙ පෙනී
 [B]මා පෙම් කෙරුවා ඔබ [G#m]මට හිමිවී...`,
     suggestedCapo: 4
+  },
+  {
+    id: "song-mandarame-2026",
+    slug: "mandarame",
+    titleEn: "Mandarame",
+    titleSi: "මන්දාරමේ",
+    language: "SINHALA",
+    releaseYear: 2026,
+    durationSec: 256,
+    keySignature: "A minor (Am)",
+    tempoBpm: 78,
+    coverUrl: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800&auto=format&fit=crop&q=80",
+    artists: [
+      {
+        id: "art-6",
+        nameEn: "Sesandu Dineth",
+        nameSi: "සෙසදු දිනෙත්",
+        role: "PRIMARY",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+        slug: "sesandu-dineth"
+      }
+    ],
+    composers: [
+      {
+        id: "art-6",
+        nameEn: "Sesandu Dineth",
+        nameSi: "සෙසදු දිනෙත්",
+        role: "COMPOSER",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+        slug: "sesandu-dineth"
+      }
+    ],
+    lyricists: [
+      {
+        id: "art-6",
+        nameEn: "Sesandu Dineth",
+        nameSi: "සෙසදු දිනෙත්",
+        role: "LYRICIST",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+        slug: "sesandu-dineth"
+      }
+    ],
+    album: {
+      titleEn: "Mandarame Singles 2026",
+      titleSi: "මන්දාරමේ සිංගල්ස්",
+      coverUrl: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800&auto=format&fit=crop&q=80"
+    },
+    genre: "Melancholic Ballad / Indie Pop",
+    moods: ["Melancholic", "Nostalgic", "Romantic", "Solitude", "Atmospheric"],
+    storyBehind: "Released in 2026 by Sesandu Dineth, Mandarame is a haunting and deeply emotive ballad reflecting on unfulfilled longing, distant horizons, and love that remains preserved like dahlia flowers in mist.",
+    spotifyUrl: "https://open.spotify.com",
+    youtubeUrl: "https://youtube.com",
+    appleMusicUrl: "https://music.apple.com",
+    viewsCount: 64200,
+    rating: 4.96,
+    lyrics: {
+      sinhala: `පාළු අහසක රෑක
+තනියම මං නුඹව සෙව්වා
+
+අමාවකට සද නැතත්
+ඹබව මැව්නා
+
+මතකසැමරැම් අතරමග
+හිත නිතර සැරිසැරුවා
+
+මංමුළා වූ
+හීනයක ගිලුනා
+
+මන්දාරමේ හීන බැදි පාලු
+මන්තීරුවේ ආදරේ කුරුටු ගී
+
+මේ හිතින් මැකී නොයෙනා
+ගිම්හානයේ සුවද දුන් dhalia මල්
+
+අගින් හීනයක පාර අද
+මීදුමෙන් ගිලී පෙනෙනා
+
+සුසුමන් සිරවූ බොල් හදවත කොනේ
+ඔබගේ කැළුමන් තවමත් සුවඳ දේ
+
+සිතු දැහැන් බිද දමා මතකයන් පාරවා
+ඈ සිතිජ මානේ බලා නොපෙනී ගියා
+
+මා අද පාළු හදවත
+ඉමේ ඔබෙ රුව මැව්වා
+
+මතකෙන් සමුදී මේ අවසන් පැයේ
+නොකියූ හැගුමන් තවමත් පන ගැහේ
+
+ජීවිතේ වේදනා සුළගකට මුසුකරන්
+පාළු අහසක් පුරා ඔබෙ රුව මැව්වා
+
+ආ දුර මොහොතකින්
+බොදවුවත් සිත ඔබ පැතුවා`,
+      romanized: `Paalu ahasaka raeka
+Thaniyama mang numbawa sewwaa
+
+Amaawakata sada naethath
+Obawa mawnaa
+
+Mathakasamaerum atharamaga
+Hitha nithara saerisaruwaa
+
+Mangmulaa woo
+Heenayaka gilunaa
+
+Mandarame heena baedi paalu
+Mantheeroowe aadare kurutu gee
+
+Me hithin maekee noyenaa
+Gimhaanaye suwada dun dhalia mal
+
+Agin heenayaka paara ada
+Meedumen gilee penenaa
+
+Susuman sirawuu bol hadawatha kone
+Obage kaeluman thawamath suwanda de
+
+Sithu daehaen binda damaa mathakayan paarawaa
+Ae sithija maane balaa nopenee giyaa
+
+Maa ada paalu hadawatha
+Ime obe ruwa maewwaa
+
+Mathaken samudee me awasan paaye
+Nokiyuu haeguman thawamath pana gaehe
+
+Jeewithe wedanaa sulagakata musukaran
+Paalu ahasak puraa obe ruwa maewwaa
+
+Aa dura mohothakin
+Bondawuwath sitha oba paethuwaa`,
+      english: `In the dark lonely night sky,
+I searched for you all alone,
+
+Even though the new moon brought no light,
+Your vision appeared before me,
+
+Amidst fleeting souvenirs of memories,
+My heart wandered restlessly,
+
+Lost in delusion,
+Submerged in an unattainable dream.
+
+In the overcast rain where dreams were spun,
+On lonely pathways etched with tender graffiti of our love,
+
+Never fading from this aching soul,
+Like the dahlia blossoms that gifted fragrant summer,
+
+At the edge of dreams, the path today,
+Is gently veiled within the falling mist.
+
+Trapped in the corner of a hollow heart,
+The fragrance of your radiance still lingers.
+
+Breaking deep contemplations, stirring old memories,
+She gazed at the horizon line and gently disappeared.
+
+Today, in the vast borders of my desolate heart,
+I envisioned your gentle face once more.
+
+Parting from memories in this lingering hour,
+Unspoken feelings still beat with living warmth.
+
+Dissolving life’s deep sorrow into the whispers of wind,
+Across a lonely sky, I painted your memory.
+
+Even if our long journey faded in a single heartbeat,
+My heart continued to long for you.`,
+      meaningSummary: "A poignant meditation on longing and enduring affection, remembering deep love against the atmospheric backdrop of overcast monsoon skies."
+    },
+    karaokeLines: [
+      { timeMs: 4000, textSi: "පාළු අහසක රෑක", textEn: "Paalu ahasaka raeka", durationMs: 3600 },
+      { timeMs: 8200, textSi: "තනියම මං නුඹව සෙව්වා", textEn: "Thaniyama mang numbawa sewwaa", durationMs: 3800 },
+      { timeMs: 12600, textSi: "අමාවකට සද නැතත්", textEn: "Amaawakata sada naethath", durationMs: 3400 },
+      { timeMs: 16600, textSi: "ඹබව මැව්නා", textEn: "Obawa mawnaa", durationMs: 3500 },
+      { timeMs: 20700, textSi: "මතකසැමරැම් අතරමග", textEn: "Mathakasamaerum atharamaga", durationMs: 3600 },
+      { timeMs: 24900, textSi: "හිත නිතර සැරිසැරුවා", textEn: "Hitha nithara saerisaruwaa", durationMs: 3600 },
+      { timeMs: 29100, textSi: "මංමුළා වූ", textEn: "Mangmulaa woo", durationMs: 3000 },
+      { timeMs: 32700, textSi: "හීනයක ගිලුනා", textEn: "Heenayaka gilunaa", durationMs: 3500 },
+      { timeMs: 36800, textSi: "මන්දාරමේ හීන බැදි පාලු", textEn: "Mandarame heena baedi paalu", durationMs: 4000 },
+      { timeMs: 41400, textSi: "මන්තීරුවේ ආදරේ කුරුටු ගී", textEn: "Mantheeroowe aadare kurutu gee", durationMs: 4200 },
+      { timeMs: 46200, textSi: "මේ හිතින් මැකී නොයෙනා", textEn: "Me hithin maekee noyenaa", durationMs: 3800 },
+      { timeMs: 50600, textSi: "ගිම්හානයේ සුවද දුන් dhalia මල්", textEn: "Gimhaanaye suwada dun dhalia mal", durationMs: 4400 }
+    ],
+    annotations: [
+      {
+        id: "ann-manda-1",
+        lineIndex: 12,
+        startChar: 0,
+        endChar: 24,
+        selectedText: "මන්දාරමේ හීන බැදි පාලු",
+        author: "CeyLyrics Cultural Board",
+        explanation: "The term 'Mandarama' in Sinhala literature evokes the heavy, darkened, overcast rain clouds before a monsoon downpour, symbolizing emotional weight and melancholy.",
+        verified: true,
+        upvotes: 42
+      },
+      {
+        id: "ann-manda-2",
+        lineIndex: 16,
+        startChar: 0,
+        endChar: 33,
+        selectedText: "ගිම්හානයේ සුවද දුන් dhalia මල්",
+        author: "Sesandu Dineth Official Note",
+        explanation: "Dahlias bloom vibrantly during warm seasons but wither swiftly, serving as a metaphor for fleeting summer romances that leave timeless fragrances in the mind.",
+        verified: true,
+        upvotes: 68
+      }
+    ],
+    chordPro: `{title: Mandarame}
+{key: Am}
+{tempo: 78}
+
+[Am]පාළු අහසක [G]රෑක
+[F]තනියම මං [Em]නුඹව [Am]සෙව්වා
+[Am]අමාවකට සද [G]නැතත්
+[F]ඔබව [G]මැව්[Am]නා
+
+[Am]මතකසැමරැම් [Em]අතරමග
+[F]හිත නිතර [G]සැරිසැ[Am]රුවා
+[Dm]මංමුළා [G]වූ
+[F]හීනයක [G]ගිලු[Am]නා
+
+[Am]මන්දාරමේ හීන [G]බැදි පාලු
+[F]මන්තීරුවේ [G]ආදරේ කුරුටු [Am]ගී
+[Am]මේ හිතින් මැකී [G]නොයෙනා
+[F]ගිම්හානයේ සුවද [G]දුන් dhalia [Am]මල්`,
+    suggestedCapo: 0,
+    audioUrl: "/audio/mandarame.mp3"
+  },
+  {
+    id: "song-kandy-lamissi",
+    slug: "kandy-lamissi",
+    titleEn: "Kandy Lamissi",
+    titleSi: "නුවර මැණිකේ (කැන්ඩි ළමිස්සි)",
+    language: "SINHALA",
+    releaseYear: 1974,
+    durationSec: 215,
+    keySignature: "G major (G)",
+    tempoBpm: 120,
+    coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80",
+    artists: [
+      {
+        id: "art-7",
+        nameEn: "Clarence Wijewardena",
+        nameSi: "ක්ලැරන්ස් විජේවර්ධන",
+        role: "PRIMARY",
+        avatarUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&auto=format&fit=crop&q=80",
+        slug: "clarence-wijewardena"
+      }
+    ],
+    composers: [
+      {
+        id: "art-7",
+        nameEn: "Clarence Wijewardena",
+        nameSi: "ක්ලැරන්ස් විජේවර්ධන",
+        role: "COMPOSER",
+        avatarUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&auto=format&fit=crop&q=80",
+        slug: "clarence-wijewardena"
+      }
+    ],
+    lyricists: [
+      {
+        id: "art-7",
+        nameEn: "Clarence Wijewardena",
+        nameSi: "ක්ලැරන්ස් විජේවර්ධන",
+        role: "LYRICIST",
+        avatarUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&auto=format&fit=crop&q=80",
+        slug: "clarence-wijewardena"
+      }
+    ],
+    album: {
+      titleEn: "The Golden Chimes Hits",
+      titleSi: "ද ගෝල්ඩන් චයිම්ස් ගීතාවලිය",
+      coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80"
+    },
+    genre: "Sinhala Pop Classics",
+    moods: ["Upbeat", "Joyful", "Nostalgic", "Energetic"],
+    storyBehind: "A vibrant guitar-driven pop classic by Clarence Wijewardena that celebrated the traditional grace of Kandy girls while electrifying Sri Lankan radio with infectious rhythms.",
+    spotifyUrl: "https://open.spotify.com",
+    youtubeUrl: "https://youtube.com",
+    appleMusicUrl: "https://music.apple.com",
+    viewsCount: 184500,
+    rating: 4.93,
+    lyrics: {
+      sinhala: `කැන්ඩි ළමිස්සි නුඹේ කොණ්ඩේ ගොතාලා
+රන් තෝඩු දාලා මුහුණට මඳහස දීලා
+මල් මාල ගොතලා නෙළුම් මල් නෙළාලා
+පෙරහැර බලන්නට යන්නේ කවුරුද කැටුවා
+
+කඳුකරයේ මල් පිපිලා සුවඳ හමනවා
+කිරිල්ලියන් පියඹාලා ගී ගයනවා
+ඔබෙ රූසිරු දැකලා මගේ සිත පිරෙනවා
+කැන්ඩි ළමිස්සි මට ආදරේද අහනවා`,
+      romanized: `Kandy lamissi numbe konde gothalaa
+Ran thoodu daalaa muhunata mandahasa deelaa
+Mal maala gothalaa nelum mal nelaalaa
+Perahera balannata yanne kawuruda kaetuwaa
+
+Kandukaraye mal pipilaa suwanda hamanawaa
+Kirilliyan piyambaalaa gee gayanawaa
+Obe ruusiru daekalaa mage sitha pirenawaa
+Kandy lamissi mata aadareda aahanawaa`,
+      english: `Kandy girl with braided hair,
+Wearing golden earrings, smiling brightly,
+Weaving garlands of fresh lotus flowers,
+With whom are you going to watch the pageant?
+
+Flowers bloom across the hill country spreading sweetness,
+Birds flutter and sing in joy,
+Seeing your grace fills my heart with wonder,
+Kandy girl, I ask if your love is mine.`,
+      meaningSummary: "A joyful pop anthem praising the beauty and grace of a highland maiden during festival season."
+    },
+    karaokeLines: [
+      { timeMs: 2000, textSi: "කැන්ඩි ළමිස්සි නුඹේ කොණ්ඩේ ගොතාලා", textEn: "Kandy lamissi numbe konde gothalaa", durationMs: 3800 },
+      { timeMs: 6200, textSi: "රන් තෝඩු දාලා මුහුණට මඳහස දීලා", textEn: "Ran thoodu daalaa muhunata mandahasa deelaa", durationMs: 4000 },
+      { timeMs: 10800, textSi: "මල් මාල ගොතලා නෙළුම් මල් නෙළාලා", textEn: "Mal maala gothalaa nelum mal nelaalaa", durationMs: 4000 },
+      { timeMs: 15200, textSi: "පෙරහැර බලන්නට යන්නේ කවුරුද කැටුවා", textEn: "Perahera balannata yanne kawuruda kaetuwaa", durationMs: 4200 }
+    ],
+    annotations: [
+      {
+        id: "ann-kandy-1",
+        lineIndex: 0,
+        startChar: 0,
+        endChar: 13,
+        selectedText: "කැන්ඩි ළමිස්සි",
+        author: "CeyLyrics Music History",
+        explanation: "Refers affectionately to young women from the historic hill capital of Kandy, renowned for traditional Kandyan sarees and elegance.",
+        verified: true,
+        upvotes: 112
+      }
+    ],
+    chordPro: `{title: Kandy Lamissi}
+{key: G}
+{tempo: 120}
+
+[G]කැන්ඩි ළමිස්සි නුඹේ [C]කොණ්ඩේ ගොතාලා
+[D]රන් තෝඩු දාලා [G]මුහුණට මඳහස දීලා
+[G]මල් මාල ගොතලා [C]නෙළුම් මල් නෙළාලා
+[D]පෙරහැර බලන්නට [G]යන්නේ කවුරුද කැටුවා`,
+    suggestedCapo: 0
+  },
+  {
+    id: "song-sanda-thaniwela",
+    slug: "sanda-thaniwela",
+    titleEn: "Sanda Thaniwela",
+    titleSi: "සඳ තනිවෙලා අහසේ",
+    language: "SINHALA",
+    releaseYear: 1978,
+    durationSec: 228,
+    keySignature: "F major (F)",
+    tempoBpm: 84,
+    coverUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop&q=80",
+    artists: [
+      {
+        id: "art-8",
+        nameEn: "Milton Mallawarachchi",
+        nameSi: "මිල්ටන් මල්ලවරාච්චි",
+        role: "PRIMARY",
+        avatarUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&auto=format&fit=crop&q=80",
+        slug: "milton-mallawarachchi"
+      }
+    ],
+    composers: [
+      {
+        id: "art-8",
+        nameEn: "Milton Mallawarachchi",
+        nameSi: "මිල්ටන් මල්ලවරාච්චි",
+        role: "COMPOSER",
+        avatarUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&auto=format&fit=crop&q=80",
+        slug: "milton-mallawarachchi"
+      }
+    ],
+    lyricists: [
+      {
+        id: "lyr-premakeerthi",
+        nameEn: "Premakeerthi de Alwis",
+        nameSi: "ප්‍රේමකීර්ති ද අල්විස්",
+        role: "LYRICIST",
+        avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80",
+        slug: "premakeerthi-de-alwis"
+      }
+    ],
+    album: {
+      titleEn: "Milton Golden Melodies",
+      titleSi: "මිල්ටන් ස්වර්ණ ගීතාවලිය",
+      coverUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&auto=format&fit=crop&q=80"
+    },
+    genre: "Romantic Pop",
+    moods: ["Melancholic", "Romantic", "Nostalgic"],
+    storyBehind: "Written by the lyrical genius Premakeerthi de Alwis, this evergreen ballad captures night-time loneliness and unrequited emotional longing with incomparable tenderness.",
+    spotifyUrl: "https://open.spotify.com",
+    youtubeUrl: "https://youtube.com",
+    appleMusicUrl: "https://music.apple.com",
+    viewsCount: 230400,
+    rating: 4.97,
+    lyrics: {
+      sinhala: `සඳ තනිවෙලා අහසේ
+තාරකා නිවා
+මා තනිවෙලා මෙහි රැයේ
+කඳුළැලි සඟවා
+
+ඔබ මා ළඟින් උන් කාලයේ
+මල් පිපි සිනා
+අද පාළුවේ තනිවී ලයේ
+මතකය තබා`,
+      romanized: `Sanda thaniwelaa aahase
+Thaarakaw nivaa
+Maa thaniwelaa mehi raye
+Kandulaeli sangawaa
+
+Oba maa lagin un kaalaye
+Mal pipi sinaa
+Ada paaluwe thaniwee laye
+Mathakaya thabaa`,
+      english: `The moon is alone in the sky,
+Having put out the stars,
+I am alone here in the night,
+Hiding my tears.
+
+In the days when you were near me,
+Smiles blossomed like flowers,
+Today, left desolate in solitude,
+Holding onto memory alone.`,
+      meaningSummary: "An iconic Sri Lankan love ballad portraying loneliness beneath the night sky."
+    },
+    karaokeLines: [
+      { timeMs: 3000, textSi: "සඳ තනිවෙලා අහසේ", textEn: "Sanda thaniwelaa aahase", durationMs: 3600 },
+      { timeMs: 7200, textSi: "තාරකා නිවා", textEn: "Thaarakaw nivaa", durationMs: 3200 },
+      { timeMs: 11000, textSi: "මා තනිවෙලා මෙහි රැයේ", textEn: "Maa thaniwelaa mehi raye", durationMs: 3800 },
+      { timeMs: 15400, textSi: "කඳුළැලි සඟවා", textEn: "Kandulaeli sangawaa", durationMs: 3600 }
+    ],
+    annotations: [
+      {
+        id: "ann-sanda-1",
+        lineIndex: 0,
+        startChar: 0,
+        endChar: 18,
+        selectedText: "සඳ තනිවෙලා අහසේ",
+        author: "Premakeerthi Lyric Archive",
+        explanation: "Personification of the lonely moon mirroring the singer's solitude after the departure of his beloved.",
+        verified: true,
+        upvotes: 95
+      }
+    ],
+    chordPro: `{title: Sanda Thaniwela}
+{key: F}
+{tempo: 84}
+
+[F]සඳ තනිවෙලා [C]අහසේ
+[Bb]තාරකා [F]නිවා
+[F]මා තනිවෙලා මෙහි [C]රැයේ
+[Bb]කඳුළැලි [F]සඟවා`,
+    suggestedCapo: 1
   }
 ];
 

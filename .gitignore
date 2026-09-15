@@ -68,3 +68,4 @@ Thumbs.db
 *.sqlite-journal
 .tmp/
 temp/
+scripts/collector/cache/

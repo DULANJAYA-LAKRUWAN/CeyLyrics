@@ -16,7 +16,8 @@ import {
   X,
   Globe
 } from 'lucide-react';
-import { MOCK_SONGS } from '@/data/mockData';
+import { MOCK_SONGS, Song } from '@/data/mockData';
+import { matchesPhonetically } from '@/lib/transliterate';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -27,14 +28,56 @@ export function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [apiResults, setApiResults] = useState<Song[]>([]);
 
-  const filteredSongs = searchQuery.trim() === '' 
+  // Asynchronously query full 1,000+ song dataset when typing
+  React.useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setApiResults([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/songs?search=${encodeURIComponent(q)}&limit=8`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.songs) {
+            setApiResults(data.songs);
+          }
+        }
+      } catch (err) {
+        // Fallback silently
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Combine local instant phonetic matches + api results
+  const localMatches = searchQuery.trim() === '' 
     ? [] 
     : MOCK_SONGS.filter(s => 
         s.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
         s.titleSi.includes(searchQuery) ||
-        s.artists.some(a => a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) || a.nameSi.includes(searchQuery))
+        matchesPhonetically(s.titleSi, searchQuery) ||
+        matchesPhonetically(s.titleEn, searchQuery) ||
+        s.artists.some(a => 
+          a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) || 
+          a.nameSi.includes(searchQuery) ||
+          matchesPhonetically(a.nameSi, searchQuery)
+        )
       );
+
+  // Merge unique results
+  const resultMap = new Map<string, Song>();
+  localMatches.forEach(s => resultMap.set(s.slug, s));
+  apiResults.forEach(s => {
+    if (!resultMap.has(s.slug)) resultMap.set(s.slug, s);
+  });
+  const filteredSongs = Array.from(resultMap.values()).slice(0, 10);
+
 
   const navLinks = [
     { href: '/songs', label: 'Explore Songs', icon: Music },

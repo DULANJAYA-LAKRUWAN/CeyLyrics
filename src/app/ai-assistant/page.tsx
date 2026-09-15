@@ -3,7 +3,7 @@
 import React, { useState, use } from 'react';
 import Link from 'next/link';
 import { Sparkles, Send, Music, ArrowRight, Bot, Cpu } from 'lucide-react';
-import { MOCK_SONGS } from '@/data/mockData';
+import { MOCK_SONGS, Song } from '@/data/mockData';
 
 interface AiAssistantProps {
   searchParams: Promise<{ query?: string }>;
@@ -15,14 +15,35 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
   const [inputQuery, setInputQuery] = useState(initialQuery);
   const [activeQuery, setActiveQuery] = useState(initialQuery || "90s sad Sinhala songs");
   const [isSearching, setIsSearching] = useState(false);
+  const [matchedSongs, setMatchedSongs] = useState<Song[]>(MOCK_SONGS.slice(0, 6));
+
+  // Dynamic search across the dataset
+  const runAiSearch = async (queryText: string) => {
+    setIsSearching(true);
+    setActiveQuery(queryText);
+    try {
+      const res = await fetch(`/api/songs?search=${encodeURIComponent(queryText)}&limit=6`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.songs && data.songs.length > 0) {
+          setMatchedSongs(data.songs);
+        } else {
+          setMatchedSongs(MOCK_SONGS.slice(0, 6));
+        }
+      }
+    } catch (err) {
+      console.error('AI search fetch error:', err);
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputQuery.trim()) return;
-    setIsSearching(true);
-    setActiveQuery(inputQuery);
-    setTimeout(() => setIsSearching(false), 600);
+    runAiSearch(inputQuery);
   };
+
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -82,7 +103,7 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
         <div className="space-y-4 pt-2">
           <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Ranked Recommendations</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {MOCK_SONGS.map((song, idx) => (
+            {matchedSongs.map((song, idx) => (
               <div key={song.id} className="p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs flex items-center justify-center border border-purple-500/30">
