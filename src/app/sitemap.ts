@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/karaoke',
     '/encyclopedia',
     '/ai-assistant',
+    '/pricing',
+    '/submit',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,
@@ -22,15 +24,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1.0 : 0.8,
   }));
 
-  const songRoutes: MetadataRoute.Sitemap = getAllSongs().map((song) => ({
+  const allSongs = getAllSongs();
+  const songRoutes: MetadataRoute.Sitemap = allSongs.map((song) => ({
     url: `${baseUrl}/songs/${song.slug}`,
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
 
-  const artistRoutes: MetadataRoute.Sitemap = MOCK_ARTISTS.map((artist) => ({
-    url: `${baseUrl}/artists/${artist.slug}`,
+  const artistSlugSet = new Set<string>(MOCK_ARTISTS.map((a) => a.slug));
+  allSongs.forEach((song) => {
+    song.artists.forEach((a) => {
+      if (a.slug) artistSlugSet.add(a.slug);
+    });
+  });
+
+  const artistRoutes: MetadataRoute.Sitemap = Array.from(artistSlugSet).map((slug) => ({
+    url: `${baseUrl}/artists/${slug}`,
     lastModified: now,
     changeFrequency: 'monthly',
     priority: 0.6,

@@ -27,9 +27,21 @@ export function Footer() {
             ශ්‍රී ලංකාවේ ප්‍රථම සහ එකම කෘත්‍රිම බුද්ධි බලගැන්වූ සංගීත පදමාලා, කෝඩ්ස් සහ සංගීත විශ්වකෝෂ වේදිකාව.
           </p>
           <div className="flex items-center gap-3 text-slate-400">
-            <a href="#" className="hover:text-cyan-400 transition-colors"><Twitter className="w-4 h-4" /></a>
-            <a href="#" className="hover:text-cyan-400 transition-colors"><Youtube className="w-4 h-4" /></a>
-            <a href="#" className="hover:text-cyan-400 transition-colors"><Github className="w-4 h-4" /></a>
+            <Link href="/ai-assistant" className="hover:text-cyan-400 transition-colors" title="AI Semantic Search">
+              <Sparkles className="w-4 h-4" />
+            </Link>
+            <Link href="/karaoke" className="hover:text-cyan-400 transition-colors" title="Karaoke Studio">
+              <Youtube className="w-4 h-4" />
+            </Link>
+            <a
+              href="https://github.com/DULANJAYA-LAKRUWAN/CeyLyrics"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-cyan-400 transition-colors"
+              title="CeyLyrics on GitHub"
+            >
+              <Github className="w-4 h-4" />
+            </a>
           </div>
         </div>
 
@@ -42,6 +54,8 @@ export function Footer() {
             <li><Link href="/chords" className="hover:text-white transition-colors">Guitar & Piano Chords</Link></li>
             <li><Link href="/karaoke" className="hover:text-white transition-colors">Karaoke Studio</Link></li>
             <li><Link href="/encyclopedia" className="hover:text-white transition-colors">Music Encyclopedia</Link></li>
+            <li><Link href="/pricing" className="hover:text-amber-300 transition-colors font-semibold text-amber-400">CeyLyrics Pro &amp; Pricing</Link></li>
+            <li><Link href="/submit" className="hover:text-cyan-400 transition-colors">Submit Lyrics &amp; Chords</Link></li>
           </ul>
         </div>
 

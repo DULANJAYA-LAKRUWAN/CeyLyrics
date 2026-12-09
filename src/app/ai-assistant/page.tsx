@@ -2,8 +2,15 @@
 
 import React, { useState, use, useEffect } from 'react';
 import Link from 'next/link';
-import { Sparkles, Send, ArrowRight, Bot, Cpu, Tag } from 'lucide-react';
-import { MOCK_SONGS, Song } from '@/data/mockData';
+import { Sparkles, Send, ArrowRight, Bot, Cpu, Tag, Crown } from 'lucide-react';
+import { Song } from '@/data/mockData';
+import { useProStatus } from '@/components/MonetizationWidgets';
+
+const FREE_DAILY_AI_LIMIT = 3;
+
+function getTodayQuotaKey(): string {
+  return `ceylyrics_ai_quota_${new Date().toISOString().slice(0, 10)}`;
+}
 
 interface AiAssistantProps {
   searchParams: Promise<{ query?: string }>;
@@ -15,18 +22,37 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
   const [inputQuery, setInputQuery] = useState(initialQuery);
   const [activeQuery, setActiveQuery] = useState(initialQuery || '90s sad Sinhala songs');
   const [isSearching, setIsSearching] = useState(false);
-  const [matchedSongs, setMatchedSongs] = useState<Song[]>(MOCK_SONGS.slice(0, 6));
+  const [matchedSongs, setMatchedSongs] = useState<Song[]>([]);
   const [matchedSignals, setMatchedSignals] = useState<string[]>([]);
+  const [queriesUsedToday, setQueriesUsedToday] = useState(0);
+  const [quotaReached, setQuotaReached] = useState(false);
+  const { isPro } = useProStatus();
 
-  const runAiSearch = async (queryText: string) => {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const count = Number(localStorage.getItem(getTodayQuotaKey()) || '0');
+    setQueriesUsedToday(Number.isFinite(count) ? count : 0);
+  }, []);
+
+  const runAiSearch = async (queryText: string, countTowardQuota = false) => {
+    if (countTowardQuota && !isPro && queriesUsedToday >= FREE_DAILY_AI_LIMIT) {
+      setQuotaReached(true);
+      return;
+    }
+    setQuotaReached(false);
     setIsSearching(true);
     setActiveQuery(queryText);
     try {
       const res = await fetch(`/api/ai-search?query=${encodeURIComponent(queryText)}&limit=8`);
       if (res.ok) {
         const data = await res.json();
-        setMatchedSongs(data.songs && data.songs.length > 0 ? data.songs : MOCK_SONGS.slice(0, 6));
+        setMatchedSongs(Array.isArray(data.songs) ? data.songs : []);
         setMatchedSignals(data.matchedSignals || []);
+        if (countTowardQuota && !isPro && typeof window !== 'undefined') {
+          const nextCount = queriesUsedToday + 1;
+          localStorage.setItem(getTodayQuotaKey(), String(nextCount));
+          setQueriesUsedToday(nextCount);
+        }
       }
     } catch (err) {
       console.error('AI search fetch error:', err);
@@ -36,13 +62,14 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
   };
 
   useEffect(() => {
-    runAiSearch(initialQuery || '90s sad Sinhala songs');
+    runAiSearch(initialQuery || '90s sad Sinhala songs', false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputQuery.trim()) return;
-    runAiSearch(inputQuery.trim());
+    runAiSearch(inputQuery.trim(), true);
   };
 
   return (
@@ -107,8 +134,53 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
         </p>
 
         <div className="space-y-4 pt-2">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Ranked Recommendations</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {quotaReached && !isPro && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                  <Crown className="w-4 h-4" /> Free Daily Limit Reached ({FREE_DAILY_AI_LIMIT}/{FREE_DAILY_AI_LIMIT} AI queries)
+                </p>
+                <p className="text-xs text-slate-300">
+                  Upgrade to CeyLyrics Pro (LKR 490/mo) for unlimited semantic &amp; phonetic AI queries.
+                </p>
+              </div>
+              <Link href="/pricing" className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">
+                Unlock Unlimited AI
+              </Link>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Ranked Recommendations</h3>
+            {!isPro && (
+              <span className="text-[11px] text-slate-400">
+                Free AI Queries Today: <strong className="text-cyan-400">{Math.min(queriesUsedToday, FREE_DAILY_AI_LIMIT)}/{FREE_DAILY_AI_LIMIT}</strong>
+              </span>
+            )}
+          </div>
+
+          {matchedSongs.length === 0 && !isSearching ? (
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center space-y-3">
+              <p className="text-sm text-slate-300">
+                No exact matches found for &ldquo;{activeQuery}&rdquo;. Try another mood, artist, or Singlish phrase:
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {['90s sad Sinhala', 'Amaradeva Em', 'rain acoustic', 'Mandarame'].map((sample) => (
+                  <button
+                    key={sample}
+                    onClick={() => {
+                      setInputQuery(sample);
+                      runAiSearch(sample, true);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-white/10"
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {matchedSongs.map((song, idx) => (
               <div key={song.id} className="p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -132,7 +204,8 @@ export default function AiAssistantPage({ searchParams }: AiAssistantProps) {
                 </Link>
               </div>
             ))}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -19,12 +19,27 @@ import {
   Globe,
   Volume2
 } from 'lucide-react';
-import { MOCK_SONGS, MOCK_ARTISTS, MOCK_ARTICLES } from '@/data/mockData';
+import { MOCK_SONGS, MOCK_ARTISTS, MOCK_ARTICLES, Song } from '@/data/mockData';
+
+interface HomeArtist {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameSi: string;
+  photoUrl: string;
+  isVerified?: boolean;
+  genres?: string[];
+  songCount?: number;
+  primaryRole?: string;
+  monthlyListeners?: string | number;
+}
 
 export default function HomePage() {
   const router = useRouter();
   const [aiQuery, setAiQuery] = useState('');
   const [stats, setStats] = useState({ totalSongs: 1095, totalArtists: 350 });
+  const [featuredSongs, setFeaturedSongs] = useState<Song[]>(MOCK_SONGS);
+  const [featuredArtists, setFeaturedArtists] = useState<HomeArtist[]>(MOCK_ARTISTS);
 
   useEffect(() => {
     fetch('/api/dataset')
@@ -32,6 +47,24 @@ export default function HomePage() {
       .then((d) => {
         if (d.totalSongs && d.totalArtists) {
           setStats({ totalSongs: d.totalSongs, totalArtists: d.totalArtists });
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/songs?limit=6')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.songs) && d.songs.length > 0) {
+          setFeaturedSongs(d.songs);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/artists?limit=3')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.artists) && d.artists.length > 0) {
+          setFeaturedArtists(d.artists);
         }
       })
       .catch(() => {});
@@ -156,7 +189,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {MOCK_SONGS.map((song) => (
+          {featuredSongs.map((song) => (
             <div
               key={song.id}
               className="glass-panel glass-panel-hover rounded-2xl p-5 border border-white/10 flex flex-col justify-between space-y-4"
@@ -239,7 +272,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {MOCK_ARTISTS.map((artist) => (
+          {featuredArtists.map((artist) => (
             <Link
               key={artist.id}
               href={`/artists/${artist.slug}`}

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Guitar, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MOCK_SONGS, Song } from '@/data/mockData';
+import { AffiliateGearStrip, ProUpgradeBanner } from '@/components/MonetizationWidgets';
 
 export default function ChordsHubPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -123,6 +124,9 @@ export default function ChordsHubPage() {
           </button>
         </div>
       )}
+
+      <ProUpgradeBanner />
+      <AffiliateGearStrip />
     </div>
   );
 }

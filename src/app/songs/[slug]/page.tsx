@@ -23,6 +23,7 @@ import { LyricsViewer } from '@/components/LyricsViewer';
 import { ChordStudioViewer } from '@/components/ChordStudioViewer';
 import { KaraokePlayer } from '@/components/KaraokePlayer';
 import { SchemaOrgScript } from '@/components/SchemaOrgScript';
+import { AdSlot, AffiliateGearStrip, SaveToSetlistButton } from '@/components/MonetizationWidgets';
 
 interface SongPageProps {
   params: Promise<{ slug: string }>;
@@ -191,6 +192,7 @@ export default function SongDetailPage({ params, searchParams }: SongPageProps) 
               <span>Watch Video on YouTube</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+            <SaveToSetlistButton slug={song.slug} title={song.titleEn} />
           </div>
 
         </div>
@@ -274,6 +276,10 @@ export default function SongDetailPage({ params, searchParams }: SongPageProps) 
           </p>
         </div>
       )}
+
+      {/* Monetization: CLS-Safe Ad Slot & Curated Musician Gear Affiliates */}
+      <AdSlot slotLabel="Sponsored · CeyLyrics Free Tier" />
+      <AffiliateGearStrip suggestedCapo={song.suggestedCapo} />
 
     </div>
   );

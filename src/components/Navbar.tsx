@@ -14,7 +14,8 @@ import {
   ShieldCheck,
   Menu,
   X,
-  Globe
+  Globe,
+  Crown
 } from 'lucide-react';
 import { MOCK_SONGS, Song } from '@/data/mockData';
 import { matchesPhonetically } from '@/lib/transliterate';
@@ -89,6 +90,7 @@ export function Navbar() {
     { href: '/karaoke', label: 'Karaoke', icon: Mic2 },
     { href: '/encyclopedia', label: 'Encyclopedia', icon: BookOpen },
     { href: '/ai-assistant', label: 'AI Search', icon: Sparkles, highlight: true },
+    { href: '/pricing', label: 'Pro', icon: Crown },
     { href: '/admin', label: 'Admin CMS', icon: ShieldCheck },
   ];
 
