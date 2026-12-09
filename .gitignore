@@ -78,3 +78,4 @@ public/audio/*.mp3
 public/audio/*.wav
 *.mp4
 *.mkv
+output/
