@@ -74,10 +74,10 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
     song.lyrics.english;
 
   return (
-    <div className="glass-panel rounded-2xl p-6 relative overflow-hidden border border-white/10">
+    <div className="glass-panel print-sheet rounded-2xl p-6 relative overflow-hidden border border-white/10">
       
       {/* Control Bar Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
         
         {/* Script Selector Tabs */}
         <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-white/10">
@@ -174,7 +174,7 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
       {/* Lyrics Display Body */}
       <div
         ref={containerRef}
-        className="max-h-[500px] overflow-y-auto pr-4 space-y-6 scroll-smooth"
+        className="print-lyrics-body max-h-[500px] overflow-y-auto pr-4 space-y-6 scroll-smooth"
       >
         <div
           style={{ fontSize: `${fontSize}px` }}
@@ -187,7 +187,7 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
 
         {/* Annotations Section */}
         {song.annotations.length > 0 && (
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="no-print mt-8 pt-6 border-t border-white/10">
             <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2 mb-3">
               <BookOpen className="w-4 h-4" /> Community & Scholarly Annotations
             </h4>
@@ -209,7 +209,7 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
         )}
 
         {/* AI Meaning Summary */}
-        <div className="p-4 bg-gradient-to-r from-cyan-950/30 to-purple-950/30 border border-cyan-500/20 rounded-xl flex items-start gap-3">
+        <div className="no-print p-4 bg-gradient-to-r from-cyan-950/30 to-purple-950/30 border border-cyan-500/20 rounded-xl flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
             <span className="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">AI Song Meaning Insight</span>

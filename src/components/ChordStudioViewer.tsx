@@ -31,10 +31,18 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
   const parsedLines = parseChordPro(chordPro, semitones);
 
   return (
-    <div className="glass-panel rounded-2xl p-6 border border-white/10 space-y-6">
+    <div className="glass-panel print-sheet rounded-2xl p-6 border border-white/10 space-y-6">
       
+      {/* Print-Only Stage Header */}
+      <div className="print-only pb-3 mb-4 border-b border-slate-300 flex items-center justify-between text-xs">
+        <span className="font-bold">Stage Chord Sheet · Instrument: {instrument.toUpperCase()}</span>
+        <span className="font-mono font-bold">
+          Key: {currentKey} {capo > 0 ? `· Capo Fret ${capo}` : '· No Capo'}
+        </span>
+      </div>
+
       {/* Studio Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
         
         {/* Key Transposer Box */}
         <div className="flex items-center gap-4">
@@ -143,15 +151,15 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
       <div className={`grid grid-cols-1 ${showFingering ? 'lg:grid-cols-12' : ''} gap-6`}>
         
         {/* Rendered Chord Sheet */}
-        <div className={`${showFingering ? 'lg:col-span-8' : 'w-full'} space-y-6 font-mono text-sm leading-relaxed p-5 bg-[#090D16] rounded-xl border border-white/5`}>
+        <div className={`${showFingering ? 'lg:col-span-8' : 'w-full'} print-chord-sheet space-y-6 font-mono text-sm leading-relaxed p-5 bg-[#090D16] rounded-xl border border-white/5`}>
           {parsedLines.map((line, idx) => (
-            <div key={idx} className="space-y-1">
+            <div key={idx} className="space-y-1 print-chord-line">
               {line.isChordLine ? (
                 <div className="flex flex-wrap gap-x-4">
                   {line.tokens.map((token, tokenIdx) => (
                     <div key={tokenIdx} className="flex flex-col">
                       {token.chord && (
-                        <span className="text-cyan-400 font-bold text-xs bg-cyan-500/10 px-1 rounded border border-cyan-500/30 w-fit mb-0.5">
+                        <span className="print-chord-badge text-cyan-400 font-bold text-xs bg-cyan-500/10 px-1 rounded border border-cyan-500/30 w-fit mb-0.5">
                           {token.chord}
                         </span>
                       )}
@@ -170,7 +178,7 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
 
         {/* Fingering Visualizer Panel */}
         {showFingering && (
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-4 no-print">
             <ChordFingeringVisualizer selectedChord={currentKey} />
           </div>
         )}

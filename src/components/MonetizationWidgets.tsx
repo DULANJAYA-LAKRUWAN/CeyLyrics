@@ -47,7 +47,8 @@ export function AdSlot({ slotLabel = 'Sponsored · Music Partners', compact = fa
 
   return (
     <div
-      className={`rounded-2xl border border-white/10 bg-slate-900/50 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 ${
+      data-ad-slot="true"
+      className={`no-print rounded-2xl border border-white/10 bg-slate-900/50 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 ${
         compact ? 'min-h-[76px]' : 'min-h-[104px]'
       }`}
     >
@@ -74,7 +75,10 @@ export function AffiliateGearStrip({ suggestedCapo = 0 }: { suggestedCapo?: numb
   const gear = getAffiliateGear(suggestedCapo);
 
   return (
-    <section className="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
+    <section
+      data-affiliate-strip="true"
+      className="no-print glass-panel rounded-2xl p-6 border border-white/10 space-y-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
