@@ -41,6 +41,13 @@ export function getSongBySlug(slug: string): Song | undefined {
   return songs.find(s => s.slug === slug);
 }
 
+export function addSongToCatalog(newSong: Song): Song {
+  const songs = getAllSongs();
+  const deduped = songs.filter(s => s.slug !== newSong.slug);
+  cachedAllSongs = [newSong, ...deduped];
+  return newSong;
+}
+
 export function searchSongs(query: string, limit = 50): Song[] {
   if (!query || !query.trim()) {
     return getAllSongs().slice(0, limit);

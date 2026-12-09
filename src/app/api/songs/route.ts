@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllSongs, searchSongs } from '@/lib/songs';
+import { addSongToCatalog, getAllSongs, searchSongs } from '@/lib/songs';
+import { getServerSession } from '@/lib/auth';
+import type { Song } from '@/data/mockData';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -52,4 +54,80 @@ export async function GET(request: NextRequest) {
     totalPages,
     songs: paginated
   });
+}
+
+export async function POST(request: NextRequest) {
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const titleEn = typeof body?.titleEn === 'string' ? body.titleEn.trim() : '';
+    const titleSi = typeof body?.titleSi === 'string' ? body.titleSi.trim() : '';
+    const artistName = typeof body?.artistName === 'string' ? body.artistName.trim() : '';
+    const genre = typeof body?.genre === 'string' && body.genre.trim() ? body.genre.trim() : 'Sarala Gee';
+    const releaseYear = Number.isFinite(Number(body?.releaseYear)) ? Number(body.releaseYear) : new Date().getFullYear();
+    const keySignature = typeof body?.keySignature === 'string' && body.keySignature.trim() ? body.keySignature.trim() : 'Am';
+    const sinhalaLyrics = typeof body?.sinhalaLyrics === 'string' ? body.sinhalaLyrics.trim() : '';
+    const romanizedLyrics = typeof body?.romanizedLyrics === 'string' ? body.romanizedLyrics.trim() : '';
+
+    if (!titleEn || !artistName || !sinhalaLyrics) {
+      return NextResponse.json(
+        { success: false, error: 'titleEn, artistName, and sinhalaLyrics are required.' },
+        { status: 400 }
+      );
+    }
+
+    const slug = `${titleEn}-${artistName}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const artistSlug = artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+    const newSong: Song = {
+      id: `song-${Date.now()}`,
+      slug,
+      titleEn,
+      titleSi: titleSi || titleEn,
+      language: 'SINHALA',
+      releaseYear,
+      durationSec: 240,
+      keySignature,
+      tempoBpm: 90,
+      coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80',
+      artists: [{ id: `artist-${artistSlug}`, nameEn: artistName, nameSi: artistName, role: 'PRIMARY', avatarUrl: '', slug: artistSlug }],
+      composers: [],
+      lyricists: [],
+      genre,
+      moods: ['Archived'],
+      storyBehind: `Added via CeyLyrics Enterprise CMS by ${session.email}.`,
+      spotifyUrl: '',
+      youtubeUrl: '',
+      appleMusicUrl: '',
+      viewsCount: 1,
+      rating: 5.0,
+      suggestedCapo: 0,
+      lyrics: {
+        sinhala: sinhalaLyrics,
+        romanized: romanizedLyrics || sinhalaLyrics,
+        english: '',
+        meaningSummary: `Published via CeyLyrics Enterprise CMS.`,
+      },
+      chordPro: `[${keySignature}] ${sinhalaLyrics.split('\n')[0] || ''}`,
+      karaokeLines: sinhalaLyrics.split(/\r?\n/).filter(Boolean).map((line: string, idx: number) => ({
+        timeMs: idx * 4000 + 1000,
+        durationMs: 3600,
+        textSi: line,
+        textEn: romanizedLyrics.split(/\r?\n/)[idx] || line,
+      })),
+      annotations: [],
+    };
+
+    addSongToCatalog(newSong);
+    return NextResponse.json({ success: true, song: newSong }, { status: 201 });
+  } catch {
+    return NextResponse.json({ success: false, error: 'Invalid song payload.' }, { status: 400 });
+  }
 }
