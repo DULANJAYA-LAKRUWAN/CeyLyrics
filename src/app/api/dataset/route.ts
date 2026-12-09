@@ -40,12 +40,18 @@ export async function GET(request: NextRequest) {
     }
   });
 
+  // Unique artists count across full catalog + mock artists
+  const uniqueArtistSlugs = new Set<string>(MOCK_ARTISTS.map(a => a.slug));
+  allSongs.forEach((song) => {
+    song.artists.forEach(a => uniqueArtistSlugs.add(a.slug));
+  });
+
   return NextResponse.json({
     datasetName: 'CeyLyrics Sri Lankan Music & Poetry Corpus',
     version: '2.0.0',
     description: 'Comprehensive open dataset of Sri Lankan songs, Sinhala lyrics, Romanized singlish transliterations, chord charts, and metadata.',
     totalSongs: allSongs.length,
-    totalArtists: MOCK_ARTISTS.length,
+    totalArtists: uniqueArtistSlugs.size,
     genresBreakdown: genresCount,
     erasBreakdown: erasCount,
     features: [

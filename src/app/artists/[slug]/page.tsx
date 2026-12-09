@@ -12,31 +12,67 @@ interface ArtistPageProps {
 
 export default function ArtistDetailPage({ params }: ArtistPageProps) {
   const { slug } = use(params);
-  const artist = MOCK_ARTISTS.find(a => a.slug === slug) || MOCK_ARTISTS[0];
-
-  if (!artist) {
-    notFound();
-  }
+  const matchedMockArtist = MOCK_ARTISTS.find(a => a.slug === slug) ?? null;
 
   const [artistSongs, setArtistSongs] = useState<Song[]>(() => {
     return MOCK_SONGS.filter(
-      s => s.artists.some(a => a.slug === artist.slug) || s.composers.some(c => c.slug === artist.slug)
+      s => s.artists.some(a => a.slug === slug) || s.composers.some(c => c.slug === slug)
     );
   });
   const [isLoadingSongs, setIsLoadingSongs] = useState<boolean>(false);
 
   useEffect(() => {
+    let isMounted = true;
     setIsLoadingSongs(true);
-    fetch(`/api/songs?artist=${encodeURIComponent(artist.slug)}&limit=100`)
+    fetch(`/api/songs?artist=${encodeURIComponent(slug)}&limit=100`)
       .then(res => res.json())
       .then(data => {
-        if (data.songs && data.songs.length > 0) {
+        if (isMounted && data.songs && data.songs.length > 0) {
           setArtistSongs(data.songs);
         }
       })
       .catch(err => console.error('Error loading artist songs:', err))
-      .finally(() => setIsLoadingSongs(false));
-  }, [artist.slug]);
+      .finally(() => {
+        if (isMounted) setIsLoadingSongs(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  const derivedArtist = matchedMockArtist ?? (artistSongs.length > 0 ? (() => {
+    const ref = artistSongs[0].artists.find(a => a.slug === slug) ?? artistSongs[0].artists[0];
+    return {
+      id: `derived-${slug}`,
+      slug,
+      nameEn: ref?.nameEn || slug,
+      nameSi: ref?.nameSi || ref?.nameEn || slug,
+      primaryRole: 'Vocalist / Artist',
+      isVerified: false,
+      photoUrl: artistSongs[0].coverUrl,
+      birthYear: 1980,
+      deathYear: undefined,
+      monthlyListeners: 'Catalog Artist',
+      popularSongsCount: artistSongs.length,
+      aiSummary: `${ref?.nameEn || slug} has ${artistSongs.length} cataloged composition(s) in the CeyLyrics Sri Lankan Music Archive.`,
+      biography: `Archived profile for ${ref?.nameEn || slug} (${ref?.nameSi || ''}) generated from the CeyLyrics Sri Lankan Music Dataset.`,
+      awards: ['CeyLyrics National Music Archive']
+    };
+  })() : null);
+
+  if (!derivedArtist && !isLoadingSongs) {
+    notFound();
+  }
+
+  if (!derivedArtist) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center text-slate-400 text-sm">
+        Loading artist profile...
+      </div>
+    );
+  }
+
+  const artist = derivedArtist;
 
 
   return (

@@ -29,40 +29,71 @@ interface SongPageProps {
   searchParams: Promise<{ tab?: string }>;
 }
 
+type SongTab = 'lyrics' | 'chords' | 'karaoke' | 'story';
+const VALID_TABS: readonly SongTab[] = ['lyrics', 'chords', 'karaoke', 'story'];
+
 export default function SongDetailPage({ params, searchParams }: SongPageProps) {
   const { slug } = use(params);
   const { tab } = use(searchParams);
 
-  const [song, setSong] = useState<Song>(() => {
-    return MOCK_SONGS.find(s => s.slug === slug) || MOCK_SONGS[0];
+  const [song, setSong] = useState<Song | null>(() => {
+    return MOCK_SONGS.find(s => s.slug === slug) ?? null;
   });
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(() => !MOCK_SONGS.some(s => s.slug === slug));
+  const [notFoundError, setNotFoundError] = useState<boolean>(false);
+
+  const initialTab: SongTab = VALID_TABS.includes(tab as SongTab) ? (tab as SongTab) : 'lyrics';
+  const [activeTab, setActiveTab] = useState<SongTab>(initialTab);
 
   React.useEffect(() => {
     const local = MOCK_SONGS.find(s => s.slug === slug);
     if (local) {
       setSong(local);
+      setIsLoading(false);
+      setNotFoundError(false);
       return;
     }
 
+    let isMounted = true;
     setIsLoading(true);
-    fetch(`/api/songs/${slug}`)
-      .then(res => res.json())
+    setNotFoundError(false);
+    fetch(`/api/songs/${encodeURIComponent(slug)}`)
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      })
       .then(data => {
+        if (!isMounted) return;
         if (data.song) {
           setSong(data.song);
+        } else {
+          setNotFoundError(true);
         }
       })
-      .catch(err => console.error('Failed to load song:', err))
-      .finally(() => setIsLoading(false));
+      .catch(() => {
+        if (isMounted) setNotFoundError(true);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
-  const [activeTab, setActiveTab] = useState<'lyrics' | 'chords' | 'karaoke' | 'story'>(
-    (tab as any) || 'lyrics'
-  );
-
-  if (!song) {
+  if (notFoundError) {
     notFound();
+  }
+
+  if (isLoading || !song) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center text-slate-400 text-sm">
+        Loading song knowledge page...
+      </div>
+    );
   }
 
   return (

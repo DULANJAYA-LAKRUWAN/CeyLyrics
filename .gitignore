@@ -69,3 +69,12 @@ Thumbs.db
 .tmp/
 temp/
 scripts/collector/cache/
+
+# 9. Large Media Binaries (Keep audio/video out of Git pack to prevent clone timeouts)
+Songs/*.mp3
+Songs/*.wav
+Songs/*.mp4
+public/audio/*.mp3
+public/audio/*.wav
+*.mp4
+*.mkv

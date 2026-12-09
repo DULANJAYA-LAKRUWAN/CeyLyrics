@@ -21,10 +21,6 @@ import { matchesPhonetically } from '@/lib/transliterate';
 
 export function Navbar() {
   const pathname = usePathname();
-
-  if (pathname.startsWith('/admin')) {
-    return null;
-  }
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -32,6 +28,9 @@ export function Navbar() {
 
   // Asynchronously query full 1,000+ song dataset when typing
   React.useEffect(() => {
+    if (pathname.startsWith('/admin')) {
+      return;
+    }
     const q = searchQuery.trim();
     if (!q) {
       setApiResults([]);
@@ -47,13 +46,17 @@ export function Navbar() {
             setApiResults(data.songs);
           }
         }
-      } catch (err) {
+      } catch {
         // Fallback silently
       }
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, pathname]);
+
+  if (pathname.startsWith('/admin')) {
+    return null;
+  }
 
   // Combine local instant phonetic matches + api results
   const localMatches = searchQuery.trim() === '' 

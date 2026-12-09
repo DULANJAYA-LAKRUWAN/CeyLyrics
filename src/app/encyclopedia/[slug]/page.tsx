@@ -12,7 +12,7 @@ interface ArticlePageProps {
 
 export default function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = use(params);
-  const article = MOCK_ARTICLES.find(a => a.slug === slug) || MOCK_ARTICLES[0];
+  const article = MOCK_ARTICLES.find(a => a.slug === slug);
 
   if (!article) {
     notFound();

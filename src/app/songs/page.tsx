@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Search, Music, Guitar, Mic2, Star, Filter, Volume2, ChevronLeft, ChevronRight, Sparkles, Download } from 'lucide-react';
 import { MOCK_SONGS, Song } from '@/data/mockData';
 import { matchesPhonetically } from '@/lib/transliterate';
@@ -24,15 +25,28 @@ const ERAS = [
   { label: '2015 - 2026 Modern Indie', value: 'MODERN' }
 ];
 
-export default function SongsDirectoryPage() {
-  const [selectedGenre, setSelectedGenre] = useState<string>('ALL');
+function SongsDirectoryContent() {
+  const urlSearchParams = useSearchParams();
+  const initialGenre = urlSearchParams.get('genre') || 'ALL';
+  const initialSearch = urlSearchParams.get('search') || urlSearchParams.get('q') || '';
+
+  const [selectedGenre, setSelectedGenre] = useState<string>(initialGenre);
   const [selectedEra, setSelectedEra] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [page, setPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalCount, setTotalCount] = useState<number>(MOCK_SONGS.length);
   const [songs, setSongs] = useState<Song[]>(MOCK_SONGS);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Sync URL query params if user navigates via /genres or header link
+  useEffect(() => {
+    const g = urlSearchParams.get('genre') || 'ALL';
+    const q = urlSearchParams.get('search') || urlSearchParams.get('q') || '';
+    setSelectedGenre(g);
+    if (q) setSearchQuery(q);
+    setPage(1);
+  }, [urlSearchParams]);
 
   // Fetch from /api/songs
   useEffect(() => {
@@ -44,42 +58,39 @@ export default function SongsDirectoryPage() {
     params.set('limit', '18');
     if (searchQuery.trim()) params.set('search', searchQuery.trim());
     if (selectedGenre !== 'ALL') params.set('genre', selectedGenre);
+    if (selectedEra !== 'ALL') params.set('era', selectedEra);
 
     fetch(`/api/songs?${params.toString()}`)
       .then(res => res.json())
       .then(data => {
         if (isMounted && data.success) {
-          let list: Song[] = data.songs || [];
-
-          // Filter by Era client-side if selected
-          if (selectedEra !== 'ALL') {
-            list = list.filter(song => {
-              if (selectedEra === 'GOLDEN') return song.releaseYear < 1980;
-              if (selectedEra === '80S90S') return song.releaseYear >= 1980 && song.releaseYear < 2000;
-              if (selectedEra === '2000S') return song.releaseYear >= 2000 && song.releaseYear < 2015;
-              if (selectedEra === 'MODERN') return song.releaseYear >= 2015;
-              return true;
-            });
-          }
-
+          const list: Song[] = data.songs || [];
           setSongs(list);
-          setTotalPages(data.totalPages || 1);
-          setTotalCount(data.total || list.length);
+          setTotalPages(Math.max(1, data.totalPages || 1));
+          setTotalCount(data.total ?? list.length);
         }
       })
       .catch(err => {
         console.error('API song load error:', err);
         // Fallback to local mock songs
-        let local = MOCK_SONGS.filter(s => {
+        const local = MOCK_SONGS.filter(s => {
           const matchGenre = selectedGenre === 'ALL' || s.genre.toLowerCase().includes(selectedGenre.toLowerCase());
+          const matchEra =
+            selectedEra === 'ALL' ||
+            (selectedEra === 'GOLDEN' && s.releaseYear < 1980) ||
+            (selectedEra === '80S90S' && s.releaseYear >= 1980 && s.releaseYear < 2000) ||
+            (selectedEra === '2000S' && s.releaseYear >= 2000 && s.releaseYear < 2015) ||
+            (selectedEra === 'MODERN' && s.releaseYear >= 2015);
           const matchQuery = !searchQuery.trim() || 
             s.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
             s.titleSi.includes(searchQuery) ||
             matchesPhonetically(s.titleSi, searchQuery) ||
             s.artists.some(a => a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) || matchesPhonetically(a.nameSi, searchQuery));
-          return matchGenre && matchQuery;
+          return matchGenre && matchEra && matchQuery;
         });
         setSongs(local);
+        setTotalPages(1);
+        setTotalCount(local.length);
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -307,5 +318,19 @@ export default function SongsDirectoryPage() {
       )}
 
     </div>
+  );
+}
+
+export default function SongsDirectoryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center text-slate-400 text-sm">
+          Loading song catalog...
+        </div>
+      }
+    >
+      <SongsDirectoryContent />
+    </Suspense>
   );
 }
