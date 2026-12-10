@@ -5,29 +5,30 @@ interface SchemaOrgProps {
   song: Song;
 }
 
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 export function SchemaOrgScript({ song }: SchemaOrgProps) {
+  const languageCode =
+    song.language === 'SINHALA' ? 'si' : song.language === 'TAMIL' ? 'ta' : 'en';
+  const durationIso =
+    Number.isFinite(song.durationSec) && song.durationSec > 0
+      ? `PT${Math.floor(song.durationSec / 60)}M${song.durationSec % 60}S`
+      : undefined;
+
   const schemaData = {
     "@context": "https://schema.org",
     "@type": "MusicRecording",
     "name": song.titleEn,
     "alternateName": song.titleSi,
-    "inLanguage": song.language === 'SINHALA' ? 'si' : 'en',
-    "datePublished": song.releaseYear.toString(),
-    "duration": `PT${Math.floor(song.durationSec / 60)}M${song.durationSec % 60}S`,
+    "inLanguage": languageCode,
+    "datePublished": song.releaseYear > 0 ? song.releaseYear.toString() : undefined,
+    "duration": durationIso,
     "byArtist": song.artists.map(a => ({
       "@type": "MusicGroup",
       "name": a.nameEn,
       "alternateName": a.nameSi
-    })),
-    "composer": song.composers.map(c => ({
-      "@type": "Person",
-      "name": c.nameEn,
-      "alternateName": c.nameSi
-    })),
-    "lyricist": song.lyricists.map(l => ({
-      "@type": "Person",
-      "name": l.nameEn,
-      "alternateName": l.nameSi
     })),
     "inAlbum": song.album ? {
       "@type": "MusicAlbum",
@@ -35,9 +36,25 @@ export function SchemaOrgScript({ song }: SchemaOrgProps) {
       "image": song.album.coverUrl
     } : undefined,
     "genre": song.genre,
-    "lyrics": {
-      "@type": "Lyrics",
-      "text": song.lyrics.sinhala
+    "recordingOf": {
+      "@type": "MusicComposition",
+      "name": song.titleEn,
+      "inLanguage": languageCode,
+      "composer": song.composers.map(c => ({
+        "@type": "Person",
+        "name": c.nameEn,
+        "alternateName": c.nameSi
+      })),
+      "lyricist": song.lyricists.map(l => ({
+        "@type": "Person",
+        "name": l.nameEn,
+        "alternateName": l.nameSi
+      })),
+      "lyrics": {
+        "@type": "CreativeWork",
+        "text": song.lyrics.sinhala,
+        "inLanguage": languageCode
+      }
     }
   };
 
@@ -68,11 +85,11 @@ export function SchemaOrgScript({ song }: SchemaOrgProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(schemaData) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
       />
     </>
   );

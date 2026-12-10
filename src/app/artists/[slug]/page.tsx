@@ -10,16 +10,26 @@ interface ArtistPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const ARTIST_SLUG_ALIASES: Record<string, string> = {
+  'wd-amaradeva': 'pandith-w-d-amaradeva',
+  'victor-rathnayake': 'victor-ratnayake',
+};
+
 export default function ArtistDetailPage({ params }: ArtistPageProps) {
   const { slug } = use(params);
-  const matchedMockArtist = MOCK_ARTISTS.find(a => a.slug === slug) ?? null;
+  const canonicalSlug = ARTIST_SLUG_ALIASES[slug] ?? slug;
+  const matchedMockArtist =
+    MOCK_ARTISTS.find(a => a.slug === slug || a.slug === canonicalSlug) ?? null;
 
   const [artistSongs, setArtistSongs] = useState<Song[]>(() => {
     return MOCK_SONGS.filter(
-      s => s.artists.some(a => a.slug === slug) || s.composers.some(c => c.slug === slug)
+      s =>
+        s.artists.some(a => a.slug === slug || a.slug === canonicalSlug) ||
+        s.composers.some(c => c.slug === slug || c.slug === canonicalSlug)
     );
   });
-  const [isLoadingSongs, setIsLoadingSongs] = useState<boolean>(false);
+  // Start loading when artist is not in MOCK_ARTISTS so we never 404 before /api/songs returns
+  const [isLoadingSongs, setIsLoadingSongs] = useState<boolean>(!matchedMockArtist);
 
   useEffect(() => {
     let isMounted = true;
@@ -50,8 +60,8 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
       primaryRole: 'Vocalist / Artist',
       isVerified: false,
       photoUrl: artistSongs[0].coverUrl,
-      birthYear: 1980,
-      deathYear: undefined,
+      birthYear: undefined as number | undefined,
+      deathYear: undefined as number | undefined,
       monthlyListeners: 'Catalog Artist',
       popularSongsCount: artistSongs.length,
       aiSummary: `${ref?.nameEn || slug} has ${artistSongs.length} cataloged composition(s) in the CeyLyrics Sri Lankan Music Archive.`,
@@ -106,11 +116,17 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
           </p>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-400 pt-1">
-            <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-slate-500" /> Born {artist.birthYear} {artist.deathYear ? `- ${artist.deathYear}` : ''}
-            </span>
+            {artist.birthYear && (
+              <>
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-slate-500" /> Born {artist.birthYear} {artist.deathYear ? `- ${artist.deathYear}` : ''}
+                </span>
+                <span>•</span>
+              </>
+            )}
+            <span>{artist.monthlyListeners}</span>
             <span>•</span>
-            <span>{artist.monthlyListeners} Monthly Listeners</span>
+            <span>{artistSongs.length} {artistSongs.length === 1 ? 'Song' : 'Songs'}</span>
           </div>
         </div>
       </div>

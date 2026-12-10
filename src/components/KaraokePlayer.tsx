@@ -21,6 +21,7 @@ export function KaraokePlayer({ songTitle, karaokeLines, audioUrl, artistName }:
   const [useRealAudio, setUseRealAudio] = useState<boolean>(!!audioUrl);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeLineRef = useRef<HTMLDivElement | null>(null);
 
   // Default fallback audio stream if none provided
   const activeAudioUrl = audioUrl || "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=acoustic-guitars-11800.mp3";
@@ -91,10 +92,29 @@ export function KaraokePlayer({ songTitle, karaokeLines, audioUrl, artistName }:
     }
   };
 
-  // Determine active line index based on time
-  const activeLineIndex = karaokeLines.findIndex(
+  // Determine active line index without flashing back to line 0 during inter-line gaps
+  const exactActiveIndex = karaokeLines.findIndex(
     line => currentTimeMs >= line.timeMs && currentTimeMs <= (line.timeMs + line.durationMs)
   );
+  const activeLineIndex = (() => {
+    if (exactActiveIndex !== -1) return exactActiveIndex;
+    if (karaokeLines.length === 0) return -1;
+    let lastPassed = -1;
+    for (let i = 0; i < karaokeLines.length; i++) {
+      if (currentTimeMs >= karaokeLines[i].timeMs) {
+        lastPassed = i;
+      } else {
+        break;
+      }
+    }
+    return lastPassed;
+  })();
+
+  useEffect(() => {
+    if (isPlaying && activeLineRef.current) {
+      activeLineRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [activeLineIndex, isPlaying]);
 
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
@@ -155,9 +175,10 @@ export function KaraokePlayer({ songTitle, karaokeLines, audioUrl, artistName }:
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">CeyLyrics Sync Live MP3 Karaoke</h3>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">CeyLyrics Sync Karaoke</h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                <Disc className={`w-3 h-3 ${isPlaying ? 'animate-spin' : ''}`} /> Real MP3 Audio
+                <Disc className={`w-3 h-3 ${isPlaying ? 'animate-spin' : ''}`} />
+                {useRealAudio ? (audioUrl ? 'Master MP3 Audio' : 'Backing Track') : 'Synced Timer'}
               </span>
             </div>
             <p className="text-xs text-cyan-400 font-semibold">{songTitle} {artistName ? `• ${artistName}` : ''}</p>
@@ -211,16 +232,17 @@ export function KaraokePlayer({ songTitle, karaokeLines, audioUrl, artistName }:
       </div>
 
       {/* Karaoke Stage Display */}
-      <div className="py-12 my-4 text-center space-y-6 flex-1 flex flex-col justify-center min-h-[300px]">
+      <div className={`py-8 my-4 px-2 text-center space-y-6 overflow-y-auto ${isFullscreen ? 'flex-1' : 'max-h-[420px] min-h-[300px]'}`}>
         {karaokeLines.map((line, idx) => {
-          const isActive = idx === (activeLineIndex === -1 ? 0 : activeLineIndex);
+          const isActive = idx === activeLineIndex;
           return (
             <div
               key={idx}
+              ref={isActive ? activeLineRef : null}
               onClick={() => handleSeek(line.timeMs)}
               className={`transition-all duration-300 transform cursor-pointer p-4 rounded-2xl ${
                 isActive
-                  ? 'scale-110 opacity-100 bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-cyan-950/60 border-y border-cyan-500/50 shadow-xl shadow-cyan-500/10 glow-cyan'
+                  ? 'scale-105 opacity-100 bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-cyan-950/60 border-y border-cyan-500/50 shadow-xl shadow-cyan-500/10 glow-cyan'
                   : 'opacity-40 hover:opacity-75 scale-95'
               }`}
             >

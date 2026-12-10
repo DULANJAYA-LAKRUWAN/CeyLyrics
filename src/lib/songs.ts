@@ -104,7 +104,7 @@ export function semanticSearchSongs(query: string, limit = 8): SemanticSearchRes
 
   if (/\b(60s|70s|golden|old|classic)\b/i.test(q)) {
     eraFilter = 'Golden Era (pre-1980)';
-    eraMax = 1985;
+    eraMax = 1979;
     signals.push(eraFilter);
   } else if (/\b(80s|90s|retro)\b/i.test(q)) {
     eraFilter = '80s–90s Renaissance';
@@ -123,8 +123,10 @@ export function semanticSearchSongs(query: string, limit = 8): SemanticSearchRes
   }
 
   let keyFilter: string | null = null;
-  const keyMatch = q.match(/\b([a-g][#b]?m?)\s*(?:key|chord)?\b/i);
-  if (keyMatch && /\b(key|chord|in\s+[a-g])/i.test(q)) {
+  const keyMatch =
+    q.match(/\b(?:in|key|chord|scale)\s+([a-g][#b]?m?)\b/i) ||
+    q.match(/\b([a-g][#b]?m?)\s+(?:key|chord|scale|major|minor)\b/i);
+  if (keyMatch && keyMatch[1]) {
     keyFilter = keyMatch[1].charAt(0).toUpperCase() + keyMatch[1].slice(1);
     signals.push(`Key: ${keyFilter}`);
   }

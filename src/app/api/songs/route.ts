@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addSongToCatalog, getAllSongs, searchSongs } from '@/lib/songs';
+import { addSongToCatalog, getAllSongs, getSongBySlug, searchSongs } from '@/lib/songs';
 import { getServerSession } from '@/lib/auth';
+import { sinhalaToSinglish } from '@/lib/transliterate';
 import type { Song } from '@/data/mockData';
+
+function buildSafeSlug(input: string, fallbackPrefix: string): string {
+  const ascii = sinhalaToSinglish(input)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return ascii || `${fallbackPrefix}-${Date.now()}`;
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -15,7 +24,8 @@ export async function GET(request: NextRequest) {
   const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
   const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(100, rawLimit) : 20;
 
-  let results = search ? searchSongs(search, 500) : getAllSongs();
+  const allSongs = getAllSongs();
+  let results = search ? searchSongs(search, allSongs.length) : allSongs;
 
   if (genre && genre !== 'All' && genre !== 'ALL') {
     results = results.filter(s => s.genre.toLowerCase() === genre.toLowerCase());
@@ -32,11 +42,23 @@ export async function GET(request: NextRequest) {
   }
 
   if (artist && artist !== 'All' && artist !== 'ALL') {
-    results = results.filter(s => 
-      s.artists.some(a => 
-        a.slug === artist || 
-        a.nameEn.toLowerCase() === artist.toLowerCase() ||
+    const aliasGroups: Record<string, string[]> = {
+      'wd-amaradeva': ['wd-amaradeva', 'pandith-w-d-amaradeva'],
+      'pandith-w-d-amaradeva': ['wd-amaradeva', 'pandith-w-d-amaradeva'],
+      'victor-rathnayake': ['victor-rathnayake', 'victor-ratnayake'],
+      'victor-ratnayake': ['victor-rathnayake', 'victor-ratnayake'],
+    };
+    const matchSlugs = aliasGroups[artist] ?? [artist];
+    const artistLower = artist.toLowerCase();
+    results = results.filter(s =>
+      s.artists.some(a =>
+        matchSlugs.includes(a.slug) ||
+        a.nameEn.toLowerCase() === artistLower ||
         a.nameSi === artist
+      ) ||
+      s.composers.some(c =>
+        matchSlugs.includes(c.slug) ||
+        c.nameEn.toLowerCase() === artistLower
       )
     );
   }
@@ -61,17 +83,31 @@ export async function POST(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
+  if (session.role !== 'ADMIN') {
+    return NextResponse.json(
+      { success: false, error: 'Forbidden: Only ADMIN role can directly publish to the catalog.' },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = await request.json();
-    const titleEn = typeof body?.titleEn === 'string' ? body.titleEn.trim() : '';
-    const titleSi = typeof body?.titleSi === 'string' ? body.titleSi.trim() : '';
-    const artistName = typeof body?.artistName === 'string' ? body.artistName.trim() : '';
-    const genre = typeof body?.genre === 'string' && body.genre.trim() ? body.genre.trim() : 'Sarala Gee';
-    const releaseYear = Number.isFinite(Number(body?.releaseYear)) ? Number(body.releaseYear) : new Date().getFullYear();
-    const keySignature = typeof body?.keySignature === 'string' && body.keySignature.trim() ? body.keySignature.trim() : 'Am';
-    const sinhalaLyrics = typeof body?.sinhalaLyrics === 'string' ? body.sinhalaLyrics.trim() : '';
-    const romanizedLyrics = typeof body?.romanizedLyrics === 'string' ? body.romanizedLyrics.trim() : '';
+    const titleEn = typeof body?.titleEn === 'string' ? body.titleEn.trim().slice(0, 160) : '';
+    const titleSi = typeof body?.titleSi === 'string' ? body.titleSi.trim().slice(0, 160) : '';
+    const artistName = typeof body?.artistName === 'string' ? body.artistName.trim().slice(0, 160) : '';
+    const genre = typeof body?.genre === 'string' && body.genre.trim() ? body.genre.trim().slice(0, 60) : 'Sarala Gee';
+    const currentYear = new Date().getFullYear();
+    const parsedYear = Number(body?.releaseYear);
+    const releaseYear =
+      Number.isFinite(parsedYear) && parsedYear >= 1900 && parsedYear <= currentYear + 1
+        ? Math.floor(parsedYear)
+        : currentYear;
+    const keySignature =
+      typeof body?.keySignature === 'string' && body.keySignature.trim()
+        ? body.keySignature.trim().slice(0, 20)
+        : 'Am';
+    const sinhalaLyrics = typeof body?.sinhalaLyrics === 'string' ? body.sinhalaLyrics.trim().slice(0, 20000) : '';
+    const romanizedLyrics = typeof body?.romanizedLyrics === 'string' ? body.romanizedLyrics.trim().slice(0, 20000) : '';
 
     if (!titleEn || !artistName || !sinhalaLyrics) {
       return NextResponse.json(
@@ -80,11 +116,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const slug = `${titleEn}-${artistName}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const artistSlug = artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    let slug = buildSafeSlug(`${titleEn}-${artistName}`, 'song');
+    if (getSongBySlug(slug)) {
+      slug = `${slug}-${Date.now().toString(36)}`;
+    }
+    const artistSlug = buildSafeSlug(artistName, 'artist');
 
     const newSong: Song = {
       id: `song-${Date.now()}`,

@@ -63,9 +63,10 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
       activeTab === 'romanized' ? song.lyrics.romanized :
       song.lyrics.english;
 
-    navigator.clipboard.writeText(textToCopy);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    }).catch(() => {});
   };
 
   const currentLyricsText = 
@@ -174,7 +175,7 @@ export function LyricsViewer({ song }: LyricsViewerProps) {
       {/* Lyrics Display Body */}
       <div
         ref={containerRef}
-        className="print-lyrics-body max-h-[500px] overflow-y-auto pr-4 space-y-6 scroll-smooth"
+        className="print-lyrics-body max-h-[500px] overflow-y-auto pr-4 space-y-6"
       >
         <div
           style={{ fontSize: `${fontSize}px` }}

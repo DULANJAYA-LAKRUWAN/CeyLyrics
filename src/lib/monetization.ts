@@ -149,6 +149,7 @@ export function getAffiliateGear(suggestedCapo = 0): AffiliateGearItem[] {
 }
 
 export interface ProSession {
+  typ: 'pro_session';
   plan: Exclude<PlanId, 'free'>;
   billingCycle: BillingCycle;
   currency: CurrencyCode;
@@ -159,20 +160,26 @@ export interface ProSession {
 
 export const PRO_COOKIE_NAME = 'ceylyrics_pro';
 const PRO_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+const VALID_PRO_PLANS = new Set<Exclude<PlanId, 'free'>>(['pro', 'artist', 'api']);
 
-function getMonetizationSecret(): string {
-  if (process.env.CEYLYRICS_SESSION_SECRET) {
-    return process.env.CEYLYRICS_SESSION_SECRET;
+function getMonetizationSecret(): Buffer {
+  const baseSecret =
+    process.env.CEYLYRICS_PRO_SECRET ||
+    process.env.CEYLYRICS_SESSION_SECRET ||
+    (process.env.NODE_ENV !== 'production' ? 'ceylyrics-dev-only-pro-secret-change-me' : '');
+
+  if (!baseSecret) {
+    throw new Error('CEYLYRICS_PRO_SECRET or CEYLYRICS_SESSION_SECRET must be set in production.');
   }
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('CEYLYRICS_SESSION_SECRET must be set in production.');
-  }
-  return 'ceylyrics-dev-only-session-secret-change-me';
+
+  // Domain-separated HMAC key isolated from admin session cookies
+  return crypto.createHmac('sha256', baseSecret).update('ceylyrics:pro_session:v1').digest();
 }
 
-export function signProSessionToken(payload: Omit<ProSession, 'exp'>): string {
+export function signProSessionToken(payload: Omit<ProSession, 'exp' | 'typ'>): string {
   const fullPayload: ProSession = {
     ...payload,
+    typ: 'pro_session',
     exp: Math.floor(Date.now() / 1000) + PRO_TTL_SECONDS,
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
@@ -181,8 +188,10 @@ export function signProSessionToken(payload: Omit<ProSession, 'exp'>): string {
 }
 
 export function verifyProSessionToken(token: string | undefined): ProSession | null {
-  if (!token || !token.includes('.')) return null;
-  const [encoded, sig] = token.split('.');
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sig] = parts;
   if (!encoded || !sig) return null;
 
   try {
@@ -191,9 +200,17 @@ export function verifyProSessionToken(token: string | undefined): ProSession | n
     const b = Buffer.from(expectedSig);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
 
-    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8')) as ProSession;
-    if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return parsed;
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8')) as Partial<ProSession>;
+    if (
+      parsed.typ !== 'pro_session' ||
+      !parsed.plan ||
+      !VALID_PRO_PLANS.has(parsed.plan) ||
+      typeof parsed.exp !== 'number' ||
+      parsed.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return parsed as ProSession;
   } catch {
     return null;
   }
@@ -237,5 +254,7 @@ export function verifyPayHereIpnSignature(params: {
   const localSig = md5Upper(
     `${params.merchantId}${params.orderId}${params.payhereAmount}${params.payhereCurrency}${params.statusCode}${hashedSecret}`
   );
-  return localSig === params.md5sig.toUpperCase();
+  const a = Buffer.from(localSig, 'utf-8');
+  const b = Buffer.from(params.md5sig.toUpperCase(), 'utf-8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }

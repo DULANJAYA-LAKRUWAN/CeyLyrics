@@ -16,6 +16,11 @@ export async function POST(request: NextRequest) {
     const statusCode = String(formData.get('status_code') || '');
     const md5sig = String(formData.get('md5sig') || '');
 
+    const expectedMerchantId = process.env.PAYHERE_MERCHANT_ID;
+    if (expectedMerchantId && merchantId !== expectedMerchantId) {
+      return NextResponse.json({ success: false, error: 'Merchant mismatch.' }, { status: 400 });
+    }
+
     const valid = verifyPayHereIpnSignature({
       merchantId,
       orderId,

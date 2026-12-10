@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   ShieldCheck,
   Upload,
@@ -26,6 +27,21 @@ interface ModerationItem {
   submittedBy: string;
   type: string;
   status: string;
+}
+
+function AdminTabSync({
+  onSelect,
+}: {
+  onSelect: (tab: 'moderation' | 'add-song' | 'import' | 'ai-queue') => void;
+}) {
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab');
+  useEffect(() => {
+    if (tab === 'moderation' || tab === 'add-song' || tab === 'import' || tab === 'ai-queue') {
+      onSelect(tab);
+    }
+  }, [tab, onSelect]);
+  return null;
 }
 
 export default function AdminCmsPage() {
@@ -256,6 +272,9 @@ export default function AdminCmsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <Suspense fallback={null}>
+        <AdminTabSync onSelect={setActiveSection} />
+      </Suspense>
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="flex items-center gap-2 text-cyan-400 font-bold uppercase tracking-wider text-xs">

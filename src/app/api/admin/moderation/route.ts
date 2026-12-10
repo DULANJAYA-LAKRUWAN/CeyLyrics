@@ -1,29 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from '@/lib/auth';
+import { requireSessionRole } from '@/lib/auth';
 import {
   getModerationHistoryCount,
   getPendingModerationItems,
   reviewModerationItem,
 } from '@/lib/moderationStore';
-import { addSongToCatalog } from '@/lib/songs';
+import { addSongToCatalog, getSongBySlug } from '@/lib/songs';
+import { sinhalaToSinglish } from '@/lib/transliterate';
 import type { Song } from '@/data/mockData';
 
+function buildSafeSlug(input: string, fallbackPrefix: string): string {
+  const ascii = sinhalaToSinglish(input)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return ascii || `${fallbackPrefix}-${Date.now()}`;
+}
+
 export async function GET() {
-  const session = await getServerSession();
+  const session = await requireSessionRole(['ADMIN', 'MODERATOR']);
   if (!session) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
-  return NextResponse.json({
-    success: true,
-    items: getPendingModerationItems(),
-    historyCount: getModerationHistoryCount(),
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      items: getPendingModerationItems(),
+      historyCount: getModerationHistoryCount(),
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession();
+  const session = await requireSessionRole(['ADMIN', 'MODERATOR']);
   if (!session) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
   try {
@@ -43,8 +61,11 @@ export async function POST(request: NextRequest) {
     // Auto-publish full lyrics submissions when approved
     let publishedSlug: string | null = null;
     if (decision === 'APPROVED' && item.sinhalaLyrics) {
-      const slug = `${item.title}-${item.artist}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const artistSlug = item.artist.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      let slug = buildSafeSlug(`${item.title}-${item.artist}`, 'song');
+      if (getSongBySlug(slug)) {
+        slug = `${slug}-${Date.now().toString(36)}`;
+      }
+      const artistSlug = buildSafeSlug(item.artist, 'artist');
       const song: Song = {
         id: `song-${Date.now()}`,
         slug,

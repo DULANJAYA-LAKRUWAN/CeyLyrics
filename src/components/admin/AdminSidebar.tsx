@@ -3,21 +3,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  ShieldCheck, 
-  LayoutDashboard, 
-  CheckSquare, 
-  Music, 
-  Users, 
-  BookOpen, 
-  Sparkles, 
-  Upload, 
-  Lock, 
-  History, 
-  Settings, 
+import {
+  ShieldCheck,
+  LayoutDashboard,
+  CheckSquare,
+  Music,
+  Users,
+  BookOpen,
+  Sparkles,
+  Upload,
+  PlusCircle,
   ExternalLink,
   ChevronRight,
-  TrendingUp
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -27,34 +24,26 @@ export function AdminSidebar() {
     {
       title: 'CORE OPERATIONAL DESK',
       items: [
-        { href: '/admin', label: 'CMS Dashboard', icon: LayoutDashboard },
-        { href: '/admin/moderation', label: 'Community Queue', icon: CheckSquare, badge: '3 Pending' },
-        { href: '/admin/analytics', label: 'SEO & Search Trends', icon: TrendingUp },
-      ]
-    },
-    {
-      title: 'CATALOG MANAGEMENT',
-      items: [
-        { href: '/admin/songs', label: 'Songs Directory', icon: Music },
-        { href: '/admin/artists', label: 'Artists & Composers', icon: Users },
-        { href: '/admin/encyclopedia', label: 'Encyclopedia Content', icon: BookOpen },
-      ]
+        { href: '/admin?tab=moderation', label: 'Community Queue', icon: CheckSquare, badge: 'Live' },
+        { href: '/admin?tab=add-song', label: 'Publish New Song', icon: PlusCircle },
+        { href: '/admin', label: 'CMS Overview', icon: LayoutDashboard },
+      ],
     },
     {
       title: 'AI ENGINE & BULK TOOLS',
       items: [
-        { href: '/admin/ai-queue', label: 'AI Quality Queue', icon: Sparkles },
-        { href: '/admin/import', label: 'Bulk CSV Ingestion', icon: Upload },
-      ]
+        { href: '/admin?tab=import', label: 'Bulk CSV / JSON Preview', icon: Upload },
+        { href: '/admin?tab=ai-queue', label: 'AI Quality Queue', icon: Sparkles },
+      ],
     },
     {
-      title: 'ADMIN & SECURITY',
+      title: 'PUBLIC DIRECTORIES',
       items: [
-        { href: '/admin/users', label: 'User Roles & RBAC', icon: Lock },
-        { href: '/admin/audit', label: 'Audit System Logs', icon: History },
-        { href: '/admin/settings', label: 'System Settings', icon: Settings },
-      ]
-    }
+        { href: '/songs', label: 'Songs Directory', icon: Music },
+        { href: '/artists', label: 'Artists & Composers', icon: Users },
+        { href: '/encyclopedia', label: 'Encyclopedia Content', icon: BookOpen },
+      ],
+    },
   ];
 
   return (
