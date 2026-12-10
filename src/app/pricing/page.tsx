@@ -53,6 +53,33 @@ export default function PricingPage() {
 
   useEffect(() => {
     refreshStatus();
+
+    const params = new URLSearchParams(window.location.search);
+    const paymentStatus = params.get('status');
+    const provider = params.get('provider');
+    const sessionId = params.get('session_id');
+    const orderId = params.get('order');
+
+    if (paymentStatus === 'success' && (provider === 'stripe' || provider === 'payhere')) {
+      setFeedback('Verifying your payment and activating CeyLyrics Pro...');
+      fetch('/api/checkout/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, sessionId, orderId }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data?.success && data?.isPro) {
+            setFeedback('Payment verified! Your CeyLyrics Pro membership is now active.');
+            refreshStatus();
+          } else {
+            setFeedback(data?.error || 'Payment verification is pending. Please refresh shortly.');
+          }
+        })
+        .catch(() => setFeedback('Could not verify payment right now. Please refresh.'));
+    } else if (paymentStatus === 'cancelled') {
+      setFeedback('Checkout was cancelled. No charges were made.');
+    }
   }, []);
 
   async function handleCheckout(planId: Exclude<PlanId, 'free'>, provider: 'payhere' | 'stripe') {

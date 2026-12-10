@@ -1,17 +1,33 @@
-'use client';
-
-import React, { use } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BookOpen, Clock, Calendar, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Clock, Calendar, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { MOCK_ARTICLES } from '@/data/mockData';
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default function ArticleDetailPage({ params }: ArticlePageProps) {
-  const { slug } = use(params);
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = MOCK_ARTICLES.find((a) => a.slug === slug);
+  if (!article) return { title: 'Article Not Found' };
+  return {
+    title: `${article.titleEn} (${article.titleSi})`,
+    description: article.excerpt,
+    alternates: { canonical: `/encyclopedia/${article.slug}` },
+    openGraph: {
+      title: article.titleEn,
+      description: article.excerpt,
+      type: 'article',
+      images: article.imageUrl ? [{ url: article.imageUrl, alt: article.titleEn }] : undefined,
+    },
+  };
+}
+
+export default async function ArticleDetailPage({ params }: ArticlePageProps) {
+  const { slug } = await params;
   const article = MOCK_ARTICLES.find(a => a.slug === slug);
 
   if (!article) {

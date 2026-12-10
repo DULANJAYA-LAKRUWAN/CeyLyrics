@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  outputFileTracingIncludes: {
+    '/*': ['./src/data/collectedSongs.json'],
+  },
   async headers() {
     return [
       {

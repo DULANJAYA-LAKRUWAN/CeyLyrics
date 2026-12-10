@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BillingCycle, PlanId, PRICING_TIERS } from '@/lib/monetization';
+import { createOrder } from '@/lib/orderStore';
+
+const VALID_PLANS = new Set<Exclude<PlanId, 'free'>>(['pro', 'artist', 'api']);
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const planId: Exclude<PlanId, 'free'> =
-      body?.plan === 'artist' || body?.plan === 'api' ? body.plan : 'pro';
+    const requestedPlan = body?.plan;
+    if (requestedPlan && !VALID_PLANS.has(requestedPlan)) {
+      return NextResponse.json({ success: false, error: 'Invalid plan selected.' }, { status: 400 });
+    }
+    const planId: Exclude<PlanId, 'free'> = requestedPlan || 'pro';
     const billingCycle: BillingCycle = body?.billingCycle === 'yearly' ? 'yearly' : 'monthly';
     const email = typeof body?.email === 'string' && body.email.includes('@') ? body.email.trim() : undefined;
 
@@ -31,6 +37,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const orderId = `CEY-STR-${planId.toUpperCase()}-${Date.now()}`;
     const params = new URLSearchParams();
     params.append('mode', 'subscription');
     params.append('success_url', `${siteUrl}/pricing?status=success&provider=stripe&session_id={CHECKOUT_SESSION_ID}`);
@@ -40,6 +47,9 @@ export async function POST(request: NextRequest) {
     params.append('line_items[0][price_data][unit_amount]', String(unitAmountCents));
     params.append('line_items[0][price_data][recurring][interval]', billingCycle === 'yearly' ? 'year' : 'month');
     params.append('line_items[0][price_data][product_data][name]', `${tier.name} (${billingCycle})`);
+    params.append('metadata[orderId]', orderId);
+    params.append('metadata[plan]', planId);
+    params.append('metadata[billingCycle]', billingCycle);
     if (email) {
       params.append('customer_email', email);
     }
@@ -61,10 +71,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    createOrder({
+      orderId,
+      provider: 'stripe',
+      plan: planId,
+      billingCycle,
+      currency: 'USD',
+      amount: unitAmountCents / 100,
+      email: email || 'listener@ceylyrics.com',
+      externalSessionId: data.id,
+    });
+
     return NextResponse.json({
       success: true,
       configured: true,
       mode: 'stripe-live',
+      orderId,
       checkoutUrl: data.url,
     });
   } catch {

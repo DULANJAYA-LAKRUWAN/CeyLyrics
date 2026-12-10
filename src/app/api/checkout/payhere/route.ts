@@ -5,12 +5,18 @@ import {
   PlanId,
   PRICING_TIERS,
 } from '@/lib/monetization';
+import { createOrder } from '@/lib/orderStore';
+
+const VALID_PLANS = new Set<Exclude<PlanId, 'free'>>(['pro', 'artist', 'api']);
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const planId: Exclude<PlanId, 'free'> =
-      body?.plan === 'artist' || body?.plan === 'api' ? body.plan : 'pro';
+    const requestedPlan = body?.plan;
+    if (requestedPlan && !VALID_PLANS.has(requestedPlan)) {
+      return NextResponse.json({ success: false, error: 'Invalid plan selected.' }, { status: 400 });
+    }
+    const planId: Exclude<PlanId, 'free'> = requestedPlan || 'pro';
     const billingCycle: BillingCycle = body?.billingCycle === 'yearly' ? 'yearly' : 'monthly';
     const currency: 'LKR' | 'USD' = body?.currency === 'USD' ? 'USD' : 'LKR';
     const email = typeof body?.email === 'string' && body.email.includes('@') ? body.email.trim() : 'listener@ceylyrics.com';
@@ -47,6 +53,16 @@ export async function POST(request: NextRequest) {
         message: 'PayHere Merchant credentials are not set in .env yet. Use Instant Sandbox Preview or add PAYHERE_MERCHANT_ID & PAYHERE_MERCHANT_SECRET.',
       });
     }
+
+    createOrder({
+      orderId,
+      provider: 'payhere',
+      plan: planId,
+      billingCycle,
+      currency,
+      amount,
+      email,
+    });
 
     const hash = generatePayHereHash({
       merchantId,

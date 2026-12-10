@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyPayHereIpnSignature } from '@/lib/monetization';
+import { getOrderById, markOrderPaid } from '@/lib/orderStore';
 
 export async function POST(request: NextRequest) {
   const merchantSecret = process.env.PAYHERE_MERCHANT_SECRET;
@@ -33,6 +34,21 @@ export async function POST(request: NextRequest) {
 
     if (!valid) {
       return NextResponse.json({ success: false, error: 'Invalid signature.' }, { status: 400 });
+    }
+
+    const order = getOrderById(orderId);
+    if (order) {
+      const amountMatches = Math.abs(Number(payhereAmount) - order.amount) < 0.01;
+      const currencyMatches = payhereCurrency.toUpperCase() === order.currency.toUpperCase();
+      if (!amountMatches || !currencyMatches) {
+        return NextResponse.json(
+          { success: false, error: 'Order amount or currency mismatch.' },
+          { status: 400 }
+        );
+      }
+      if (statusCode === '2') {
+        markOrderPaid(orderId);
+      }
     }
 
     // status_code === '2' indicates completed payment in PayHere IPN

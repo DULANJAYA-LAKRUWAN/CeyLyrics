@@ -1,9 +1,14 @@
-'use client';
-
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen, Clock, ArrowRight } from 'lucide-react';
 import { MOCK_ARTICLES } from '@/data/mockData';
+
+export const metadata: Metadata = {
+  title: 'Sri Lankan Music Encyclopedia',
+  description: 'In-depth research covering Sri Lankan musical traditions, Sarala Gee, instruments, and historical eras.',
+  alternates: { canonical: '/encyclopedia' },
+};
 
 export default function EncyclopediaPage() {
   return (

@@ -3,6 +3,7 @@ import {
   BillingCycle,
   CurrencyCode,
   getProSession,
+  getProTtlSeconds,
   PlanId,
   PRO_COOKIE_NAME,
   signProSessionToken,
@@ -11,11 +12,15 @@ import {
 export async function GET() {
   const session = await getProSession();
   const demoModeEnabled = process.env.NODE_ENV !== 'production' || process.env.ALLOW_PRO_DEMO === 'true';
-  return NextResponse.json({
-    isPro: Boolean(session),
-    session,
-    demoModeEnabled,
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      isPro: Boolean(session),
+      session,
+      demoModeEnabled,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -58,7 +63,7 @@ export async function POST(request: NextRequest) {
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
       path: '/',
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: getProTtlSeconds(billingCycle),
     });
 
     return response;

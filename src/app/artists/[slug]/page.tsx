@@ -1,57 +1,42 @@
-'use client';
-
-import React, { use, useState, useEffect } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, Award, Music, Sparkles, Calendar, Globe, ArrowRight, Guitar, Mic2 } from 'lucide-react';
-import { MOCK_ARTISTS, MOCK_SONGS, Song } from '@/data/mockData';
+import { ShieldCheck, Award, Sparkles, Calendar, ArrowRight } from 'lucide-react';
+import { MOCK_ARTISTS, Song } from '@/data/mockData';
+import { getAllSongs } from '@/lib/songs';
 
 interface ArtistPageProps {
   params: Promise<{ slug: string }>;
 }
 
-const ARTIST_SLUG_ALIASES: Record<string, string> = {
-  'wd-amaradeva': 'pandith-w-d-amaradeva',
-  'victor-rathnayake': 'victor-ratnayake',
+const ARTIST_ALIAS_GROUPS: Record<string, string[]> = {
+  'wd-amaradeva': ['wd-amaradeva', 'pandith-w-d-amaradeva'],
+  'pandith-w-d-amaradeva': ['wd-amaradeva', 'pandith-w-d-amaradeva'],
+  'victor-rathnayake': ['victor-rathnayake', 'victor-ratnayake'],
+  'victor-ratnayake': ['victor-rathnayake', 'victor-ratnayake'],
 };
 
-export default function ArtistDetailPage({ params }: ArtistPageProps) {
-  const { slug } = use(params);
-  const canonicalSlug = ARTIST_SLUG_ALIASES[slug] ?? slug;
+function resolveArtistAndSongs(slug: string) {
+  const matchSlugs = ARTIST_ALIAS_GROUPS[slug] ?? [slug];
   const matchedMockArtist =
-    MOCK_ARTISTS.find(a => a.slug === slug || a.slug === canonicalSlug) ?? null;
+    MOCK_ARTISTS.find((a) => matchSlugs.includes(a.slug)) ?? null;
 
-  const [artistSongs, setArtistSongs] = useState<Song[]>(() => {
-    return MOCK_SONGS.filter(
-      s =>
-        s.artists.some(a => a.slug === slug || a.slug === canonicalSlug) ||
-        s.composers.some(c => c.slug === slug || c.slug === canonicalSlug)
-    );
-  });
-  // Start loading when artist is not in MOCK_ARTISTS so we never 404 before /api/songs returns
-  const [isLoadingSongs, setIsLoadingSongs] = useState<boolean>(!matchedMockArtist);
+  const allSongs = getAllSongs();
+  const artistSongs: Song[] = allSongs.filter(
+    (s) =>
+      s.artists.some((a) => matchSlugs.includes(a.slug)) ||
+      s.composers.some((c) => matchSlugs.includes(c.slug))
+  );
 
-  useEffect(() => {
-    let isMounted = true;
-    setIsLoadingSongs(true);
-    fetch(`/api/songs?artist=${encodeURIComponent(slug)}&limit=100`)
-      .then(res => res.json())
-      .then(data => {
-        if (isMounted && data.songs && data.songs.length > 0) {
-          setArtistSongs(data.songs);
-        }
-      })
-      .catch(err => console.error('Error loading artist songs:', err))
-      .finally(() => {
-        if (isMounted) setIsLoadingSongs(false);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [slug]);
+  if (!matchedMockArtist && artistSongs.length === 0) {
+    return null;
+  }
 
-  const derivedArtist = matchedMockArtist ?? (artistSongs.length > 0 ? (() => {
-    const ref = artistSongs[0].artists.find(a => a.slug === slug) ?? artistSongs[0].artists[0];
+  const artist = matchedMockArtist ?? (() => {
+    const ref =
+      artistSongs[0].artists.find((a) => matchSlugs.includes(a.slug)) ??
+      artistSongs[0].artists[0];
     return {
       id: `derived-${slug}`,
       slug,
@@ -66,28 +51,49 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
       popularSongsCount: artistSongs.length,
       aiSummary: `${ref?.nameEn || slug} has ${artistSongs.length} cataloged composition(s) in the CeyLyrics Sri Lankan Music Archive.`,
       biography: `Archived profile for ${ref?.nameEn || slug} (${ref?.nameSi || ''}) generated from the CeyLyrics Sri Lankan Music Dataset.`,
-      awards: ['CeyLyrics National Music Archive']
+      awards: ['CeyLyrics National Music Archive'],
     };
-  })() : null);
+  })();
 
-  if (!derivedArtist && !isLoadingSongs) {
+  return { artist, artistSongs };
+}
+
+export async function generateMetadata({ params }: ArtistPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const resolved = resolveArtistAndSongs(slug);
+  if (!resolved) {
+    return { title: 'Artist Not Found' };
+  }
+
+  const { artist, artistSongs } = resolved;
+  const title = `${artist.nameEn} (${artist.nameSi}) — Songs, Lyrics & Chords`;
+  const description = `Explore ${artistSongs.length} songs, Sinhala lyrics, guitar chords, and biography for ${artist.nameEn} on CeyLyrics.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/artists/${artist.slug}` },
+    openGraph: {
+      title,
+      description,
+      type: 'profile',
+      images: artist.photoUrl ? [{ url: artist.photoUrl, alt: artist.nameEn }] : undefined,
+    },
+  };
+}
+
+export default async function ArtistDetailPage({ params }: ArtistPageProps) {
+  const { slug } = await params;
+  const resolved = resolveArtistAndSongs(slug);
+
+  if (!resolved) {
     notFound();
   }
 
-  if (!derivedArtist) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center text-slate-400 text-sm">
-        Loading artist profile...
-      </div>
-    );
-  }
-
-  const artist = derivedArtist;
-
+  const { artist, artistSongs } = resolved;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      
       {/* Hero Header */}
       <div className="glass-panel rounded-3xl p-8 border border-white/15 bg-gradient-to-r from-[#0D111A] via-[#07090E] to-[#1E293B] flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
         <img
@@ -119,14 +125,17 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
             {artist.birthYear && (
               <>
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-slate-500" /> Born {artist.birthYear} {artist.deathYear ? `- ${artist.deathYear}` : ''}
+                  <Calendar className="w-3.5 h-3.5 text-slate-500" /> Born {artist.birthYear}{' '}
+                  {artist.deathYear ? `- ${artist.deathYear}` : ''}
                 </span>
                 <span>•</span>
               </>
             )}
             <span>{artist.monthlyListeners}</span>
             <span>•</span>
-            <span>{artistSongs.length} {artistSongs.length === 1 ? 'Song' : 'Songs'}</span>
+            <span>
+              {artistSongs.length} {artistSongs.length === 1 ? 'Song' : 'Songs'}
+            </span>
           </div>
         </div>
       </div>
@@ -142,30 +151,29 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
 
       {/* Biography & Awards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Main Biography */}
         <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-white/10 space-y-4">
-          <h3 className="text-lg font-bold text-white">Biography & Musical Legacy</h3>
+          <h3 className="text-lg font-bold text-white">Biography &amp; Musical Legacy</h3>
           <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line font-sinhala">
             {artist.biography}
           </p>
         </div>
 
-        {/* Honors & Key Stats */}
         <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" /> Honors & Awards
+            <Award className="w-5 h-5 text-amber-400" /> Honors &amp; Awards
           </h3>
           <ul className="space-y-2 text-xs">
             {artist.awards.map((award, idx) => (
-              <li key={idx} className="p-2.5 bg-white/5 border border-white/10 rounded-xl text-slate-200 font-semibold flex items-center gap-2">
+              <li
+                key={idx}
+                className="p-2.5 bg-white/5 border border-white/10 rounded-xl text-slate-200 font-semibold flex items-center gap-2"
+              >
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 <span>{award}</span>
               </li>
             ))}
           </ul>
         </div>
-
       </div>
 
       {/* Discography Section */}
@@ -181,7 +189,9 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
               <div className="flex items-center gap-3">
                 <img src={song.coverUrl} alt={song.titleEn} className="w-12 h-12 rounded-xl object-cover" />
                 <div>
-                  <h4 className="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors">{song.titleEn}</h4>
+                  <h4 className="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors">
+                    {song.titleEn}
+                  </h4>
                   <p className="text-xs font-sinhala text-cyan-400">{song.titleSi}</p>
                 </div>
               </div>
@@ -190,7 +200,6 @@ export default function ArtistDetailPage({ params }: ArtistPageProps) {
           ))}
         </div>
       </div>
-
     </div>
   );
 }

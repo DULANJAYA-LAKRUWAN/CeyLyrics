@@ -25,6 +25,8 @@ async function main() {
       create: { slug: genreSlug, nameEn: genreName },
     });
 
+    const safeKeySignature = s.keySignature ? String(s.keySignature).trim().slice(0, 20) : null;
+
     const song = await prisma.song.upsert({
       where: { slug: s.slug },
       update: {
@@ -32,7 +34,7 @@ async function main() {
         titleSi: s.titleSi || null,
         releaseYear: s.releaseYear || null,
         durationSec: s.durationSec || null,
-        keySignature: s.keySignature || null,
+        keySignature: safeKeySignature,
         tempoBpm: s.tempoBpm || null,
         storyBehindEn: s.storyBehind || null,
         spotifyUrl: s.spotifyUrl || null,
@@ -47,7 +49,7 @@ async function main() {
         language: s.language || 'SINHALA',
         releaseYear: s.releaseYear || null,
         durationSec: s.durationSec || null,
-        keySignature: s.keySignature || null,
+        keySignature: safeKeySignature,
         tempoBpm: s.tempoBpm || null,
         storyBehindEn: s.storyBehind || null,
         spotifyUrl: s.spotifyUrl || null,
@@ -67,13 +69,13 @@ async function main() {
       await prisma.lyrics.upsert({
         where: { songId: song.id },
         update: {
-          sinhalaText: s.lyrics.sinhala || null,
-          romanizedText: s.lyrics.romanized || null,
+          contentSi: s.lyrics.sinhala || null,
+          contentRoman: s.lyrics.romanized || null,
         },
         create: {
           songId: song.id,
-          sinhalaText: s.lyrics.sinhala || null,
-          romanizedText: s.lyrics.romanized || null,
+          contentSi: s.lyrics.sinhala || null,
+          contentRoman: s.lyrics.romanized || null,
         },
       });
     }
