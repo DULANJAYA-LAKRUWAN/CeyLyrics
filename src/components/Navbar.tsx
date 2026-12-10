@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   Music,
   Search,
@@ -256,15 +255,8 @@ export function Navbar() {
           </div>
 
           {/* Autocomplete Instant Dropdown */}
-          <AnimatePresence>
-            {isSearchOpen && searchQuery.trim().length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                transition={{ duration: 0.16, ease: 'easeOut' }}
-                className="absolute top-full left-0 right-0 mt-2 bg-[#0B101B]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-50"
-              >
+          {isSearchOpen && searchQuery.trim().length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-[#0B101B]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-50 transition-all duration-150">
                 <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                   <span>Instant Song Matches ({filteredSongs.length})</span>
                   <span className="text-cyan-400 font-mono">PHONETIC + AI</span>
@@ -317,9 +309,8 @@ export function Navbar() {
                     </Link>
                   </div>
                 )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
         </div>
 
         {/* Right Action Icons & Mobile Menu Button */}
@@ -345,28 +336,17 @@ export function Navbar() {
       </div>
 
       {/* Smooth Mobile Drawer Navigation */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            {/* Backdrop Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="lg:hidden fixed inset-x-0 top-16 sm:top-18 bottom-0 bg-black/70 backdrop-blur-sm z-40"
-              aria-hidden="true"
-            />
+      {isMobileMenuOpen && (
+        <>
+          {/* Backdrop Overlay */}
+          <div
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="lg:hidden fixed inset-x-0 top-16 sm:top-18 bottom-0 bg-black/70 backdrop-blur-sm z-40 transition-opacity duration-200"
+            aria-hidden="true"
+          />
 
-            {/* Drawer Panel */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden fixed inset-x-0 top-16 sm:top-18 z-50 border-b border-white/15 bg-[#090D16]/95 backdrop-blur-2xl shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto"
-            >
+          {/* Drawer Panel */}
+          <div className="lg:hidden fixed inset-x-0 top-16 sm:top-18 z-50 border-b border-white/15 bg-[#090D16]/95 backdrop-blur-2xl shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto transition-all duration-200">
               <div className="px-4 py-4 space-y-4">
                 {/* Mobile Instant Search */}
                 <div className="space-y-2 md:hidden">
@@ -499,10 +479,9 @@ export function Navbar() {
                   })}
                 </nav>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+          </div>
+        </>
+      )}
     </header>
   );
 }
