@@ -27,8 +27,10 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
   const [capo, setCapo] = useState<number>(suggestedCapo);
   const [showFingering, setShowFingering] = useState<boolean>(true);
 
-  const currentKey = transposeNote(originalKey, semitones);
-  const parsedLines = parseChordPro(chordPro, semitones);
+  const soundingKey = transposeNote(originalKey, semitones);
+  const effectiveSemitones = semitones - capo;
+  const currentKey = transposeNote(originalKey, effectiveSemitones);
+  const parsedLines = parseChordPro(chordPro, effectiveSemitones);
 
   return (
     <div className="glass-panel print-sheet rounded-2xl p-6 border border-white/10 space-y-6">
@@ -49,11 +51,13 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
           <div className="flex items-center bg-slate-900/90 border border-white/15 rounded-xl p-1.5 gap-2">
             <span className="text-xs font-semibold text-slate-400 pl-2">Key:</span>
             <span className="font-mono font-bold text-sm text-cyan-400 px-2 py-0.5 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
-              {currentKey}
+              {soundingKey}{capo > 0 ? ` (Play ${currentKey})` : ''}
             </span>
 
             <div className="flex items-center gap-1 border-l border-white/10 pl-2">
               <button
+                type="button"
+                aria-label="Transpose Down"
                 onClick={() => setSemitones(prev => prev - 1)}
                 className="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg flex items-center justify-center text-xs transition-colors"
                 title="Transpose Down (-1 Semitone)"
@@ -61,6 +65,8 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
                 b
               </button>
               <button
+                type="button"
+                aria-label="Reset Transposition"
                 onClick={() => setSemitones(0)}
                 className="p-1.5 hover:text-cyan-400 text-slate-400 text-xs transition-colors"
                 title="Reset Transposition"
@@ -68,6 +74,8 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
+                aria-label="Transpose Up"
                 onClick={() => setSemitones(prev => prev + 1)}
                 className="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg flex items-center justify-center text-xs transition-colors"
                 title="Transpose Up (+1 Semitone)"
@@ -79,8 +87,9 @@ export function ChordStudioViewer({ chordPro, originalKey, suggestedCapo }: Chor
 
           {/* Capo Indicator */}
           <div className="flex items-center gap-2 bg-slate-900/80 px-3 py-2 rounded-xl border border-white/10 text-xs">
-            <span className="text-slate-400">Capo:</span>
+            <label htmlFor="capo-select" className="text-slate-400">Capo:</label>
             <select
+              id="capo-select"
               value={capo}
               onChange={(e) => setCapo(Number(e.target.value))}
               className="bg-slate-800 text-cyan-300 font-bold border border-white/10 rounded px-2 py-0.5 focus:outline-none"

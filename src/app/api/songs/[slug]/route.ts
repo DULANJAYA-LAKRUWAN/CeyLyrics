@@ -16,8 +16,11 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     );
   }
 
-  return NextResponse.json({
-    success: true,
-    song
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      song,
+    },
+    { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+  );
 }

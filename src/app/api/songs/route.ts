@@ -73,14 +73,17 @@ export async function GET(request: NextRequest) {
   const startIndex = (page - 1) * limit;
   const paginated = results.slice(startIndex, startIndex + limit);
 
-  return NextResponse.json({
-    success: true,
-    total,
-    page,
-    limit,
-    totalPages,
-    songs: paginated
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      total,
+      page,
+      limit,
+      totalPages,
+      songs: paginated,
+    },
+    { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+  );
 }
 
 export async function POST(request: NextRequest) {

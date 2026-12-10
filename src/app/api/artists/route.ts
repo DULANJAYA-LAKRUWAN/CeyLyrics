@@ -16,15 +16,20 @@ export interface DirectoryArtist {
   genres: string[];
 }
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const search = (searchParams.get('search') || searchParams.get('q') || '').trim();
-  const rawPage = Number.parseInt(searchParams.get('page') || '1', 10);
-  const rawLimit = Number.parseInt(searchParams.get('limit') || '24', 10);
-  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
-  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(100, rawLimit) : 24;
+const CANONICAL_ARTIST_SLUG: Record<string, string> = {
+  'wd-amaradeva': 'pandith-w-d-amaradeva',
+  'victor-rathnayake': 'victor-ratnayake',
+};
 
+let cachedArtistsCount = -1;
+let cachedArtistsList: DirectoryArtist[] = [];
+
+function getDirectoryArtists(): DirectoryArtist[] {
   const allSongs = getAllSongs();
+  if (cachedArtistsCount === allSongs.length && cachedArtistsList.length > 0) {
+    return cachedArtistsList;
+  }
+
   const artistMap = new Map<string, DirectoryArtist>();
 
   // Seed with rich verified artist profiles
@@ -43,19 +48,20 @@ export async function GET(request: NextRequest) {
     });
   });
 
-  // Aggregate real song counts and genres across full dataset
+  // Aggregate real song counts and genres across full dataset (merging alias slugs)
   allSongs.forEach((song) => {
     song.artists.forEach((ref) => {
-      const existing = artistMap.get(ref.slug);
+      const canonicalSlug = CANONICAL_ARTIST_SLUG[ref.slug] ?? ref.slug;
+      const existing = artistMap.get(canonicalSlug);
       if (existing) {
         existing.songCount += 1;
         if (song.genre && !existing.genres.includes(song.genre)) {
           existing.genres.push(song.genre);
         }
       } else {
-        artistMap.set(ref.slug, {
-          id: ref.id || `artist-${ref.slug}`,
-          slug: ref.slug,
+        artistMap.set(canonicalSlug, {
+          id: ref.id || `artist-${canonicalSlug}`,
+          slug: canonicalSlug,
           nameEn: ref.nameEn,
           nameSi: ref.nameSi || ref.nameEn,
           primaryRole: 'Vocalist / Recording Artist',
@@ -69,10 +75,23 @@ export async function GET(request: NextRequest) {
     });
   });
 
-  let artists = Array.from(artistMap.values()).sort((a, b) => {
+  cachedArtistsList = Array.from(artistMap.values()).sort((a, b) => {
     if (a.isVerified !== b.isVerified) return a.isVerified ? -1 : 1;
     return b.songCount - a.songCount;
   });
+  cachedArtistsCount = allSongs.length;
+  return cachedArtistsList;
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const search = (searchParams.get('search') || searchParams.get('q') || '').trim();
+  const rawPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const rawLimit = Number.parseInt(searchParams.get('limit') || '24', 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(100, rawLimit) : 24;
+
+  let artists = getDirectoryArtists();
 
   if (search) {
     const q = search.toLowerCase();
@@ -92,12 +111,15 @@ export async function GET(request: NextRequest) {
   const startIndex = (page - 1) * limit;
   const paginated = artists.slice(startIndex, startIndex + limit);
 
-  return NextResponse.json({
-    success: true,
-    total,
-    page,
-    limit,
-    totalPages,
-    artists: paginated,
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      total,
+      page,
+      limit,
+      totalPages,
+      artists: paginated,
+    },
+    { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+  );
 }

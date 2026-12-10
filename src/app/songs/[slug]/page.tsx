@@ -3,7 +3,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSongBySlug } from '@/lib/songs';
 import { SchemaOrgScript } from '@/components/SchemaOrgScript';
-import { SongDetailClient, SongTab, VALID_SONG_TABS } from '@/components/SongDetailClient';
+import { SongDetailClient, type SongTab } from '@/components/SongDetailClient';
+
+const VALID_SONG_TABS: readonly SongTab[] = ['lyrics', 'chords', 'karaoke', 'story'];
 
 interface SongPageProps {
   params: Promise<{ slug: string }>;
