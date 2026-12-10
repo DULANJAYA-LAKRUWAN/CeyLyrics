@@ -19,8 +19,7 @@ import {
   ArrowRight,
   type LucideIcon,
 } from 'lucide-react';
-import { MOCK_SONGS, Song } from '@/data/mockData';
-import { matchesPhonetically } from '@/lib/transliterate';
+import type { Song } from '@/data/mockData';
 
 interface NavLinkItem {
   href: string;
@@ -94,7 +93,7 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Asynchronously query full 1,000+ song dataset when typing
+  // Asynchronously query full 1,000+ song dataset when typing (debounced + abortable)
   useEffect(() => {
     if (pathname.startsWith('/admin')) {
       return;
@@ -105,9 +104,12 @@ export function Navbar() {
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/songs?search=${encodeURIComponent(q)}&limit=8`);
+        const res = await fetch(`/api/songs?search=${encodeURIComponent(q)}&limit=10`, {
+          signal: controller.signal,
+        });
         if (res.ok) {
           const data = await res.json();
           if (data.songs) {
@@ -115,42 +117,21 @@ export function Navbar() {
           }
         }
       } catch {
-        // Fallback silently
+        // Ignore aborted or failed requests
       }
-    }, 250);
+    }, 220);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [searchQuery, pathname]);
 
   if (pathname.startsWith('/admin')) {
     return null;
   }
 
-  // Combine local instant phonetic matches + api results
-  const localMatches =
-    searchQuery.trim() === ''
-      ? []
-      : MOCK_SONGS.filter(
-          (s) =>
-            s.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            s.titleSi.includes(searchQuery) ||
-            matchesPhonetically(s.titleSi, searchQuery) ||
-            matchesPhonetically(s.titleEn, searchQuery) ||
-            s.artists.some(
-              (a) =>
-                a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                a.nameSi.includes(searchQuery) ||
-                matchesPhonetically(a.nameSi, searchQuery)
-            )
-        );
-
-  // Merge unique results
-  const resultMap = new Map<string, Song>();
-  localMatches.forEach((s) => resultMap.set(s.slug, s));
-  apiResults.forEach((s) => {
-    if (!resultMap.has(s.slug)) resultMap.set(s.slug, s);
-  });
-  const filteredSongs = Array.from(resultMap.values()).slice(0, 10);
+  const filteredSongs = searchQuery.trim() === '' ? [] : apiResults.slice(0, 10);
 
   return (
     <header className="no-print sticky top-0 z-50 border-b border-white/10 bg-[#07090E]/82 backdrop-blur-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.75)]">
@@ -172,7 +153,7 @@ export function Navbar() {
                 AI
               </span>
             </div>
-            <p className="text-[10px] font-sinhala text-slate-400 -mt-0.5 leading-tight hidden xs:block sm:block">
+            <p className="text-[10px] font-sinhala text-slate-400 -mt-0.5 leading-tight hidden sm:block">
               ශ්‍රී ලාංකේය සංගීත මූලාශ්‍රය
             </p>
           </div>

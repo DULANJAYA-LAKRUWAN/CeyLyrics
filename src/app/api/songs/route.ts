@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   const genre = searchParams.get('genre');
   const artist = searchParams.get('artist');
   const era = searchParams.get('era');
+  const audioOnly = searchParams.get('audioOnly') === 'true';
 
   const rawPage = Number.parseInt(searchParams.get('page') || '1', 10);
   const rawLimit = Number.parseInt(searchParams.get('limit') || '20', 10);
@@ -61,6 +62,10 @@ export async function GET(request: NextRequest) {
         c.nameEn.toLowerCase() === artistLower
       )
     );
+  }
+
+  if (audioOnly) {
+    results = results.filter((s) => Boolean(s.audioUrl));
   }
 
   const total = results.length;

@@ -40,27 +40,37 @@ export default function ArtistsPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
     setIsLoading(true);
-    const params = new URLSearchParams({ page: String(page), limit: '24' });
-    if (searchQuery.trim()) params.set('search', searchQuery.trim());
 
-    fetch(`/api/artists?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data.success) {
-          setArtists(data.artists || []);
-          setTotalPages(Math.max(1, data.totalPages || 1));
-          setTotalCount(data.total ?? 0);
-        }
-      })
-      .catch((err) => console.error('Failed to load artists:', err))
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams({ page: String(page), limit: '24' });
+      if (searchQuery.trim()) params.set('search', searchQuery.trim());
+
+      fetch(`/api/artists?${params.toString()}`, { signal: controller.signal })
+        .then((res) => res.json())
+        .then((data) => {
+          if (isMounted && data.success) {
+            setArtists(data.artists || []);
+            setTotalPages(Math.max(1, data.totalPages || 1));
+            setTotalCount(data.total ?? 0);
+          }
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            console.error('Failed to load artists:', err);
+          }
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
+    }, searchQuery.trim() ? 220 : 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [searchQuery, page]);
 

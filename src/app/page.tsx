@@ -119,7 +119,7 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base lg:text-[17px] leading-relaxed px-1">
-              Explore 100,000+ Sinhala &amp; Tamil song knowledge pages. Verified Unicode lyrics, interactive guitar chord transposer, synchronized karaoke, and semantic AI search.
+              Explore {stats.totalSongs.toLocaleString()}+ Sri Lankan song knowledge pages. Verified Unicode lyrics, interactive guitar chord transposer, synchronized karaoke, and semantic AI search.
             </p>
           </div>
 

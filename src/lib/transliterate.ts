@@ -31,6 +31,9 @@ const DIACRITIC_MAP: Record<string, string> = {
   'ො': 'o',
   'ෝ': 'oo',
   'ෞ': 'au',
+};
+
+const POST_MODIFIER_MAP: Record<string, string> = {
   'ං': 'ng',
   'ඃ': 'h',
 };
@@ -43,23 +46,45 @@ export function sinhalaToSinglish(text: string): string {
 
   while (i < len) {
     const char = text[i];
-    const nextChar = i + 1 < len ? text[i + 1] : null;
 
     if (VOWEL_MAP[char]) {
       result += VOWEL_MAP[char];
       i++;
-    } else if (CONSONANT_MAP[char]) {
-      const base = CONSONANT_MAP[char];
-      if (nextChar && DIACRITIC_MAP[nextChar] !== undefined) {
-        result += base + DIACRITIC_MAP[nextChar];
-        i += 2;
-      } else if (nextChar === '්') {
-        result += base;
-        i += 2;
-      } else {
-        result += base + 'a';
+      if (i < len && POST_MODIFIER_MAP[text[i]]) {
+        result += POST_MODIFIER_MAP[text[i]];
         i++;
       }
+    } else if (CONSONANT_MAP[char]) {
+      let base = CONSONANT_MAP[char];
+      i++;
+
+      // Handle Sinhala Rakaransaya (් + ZWJ + ර) and Yansaya (් + ZWJ + ය)
+      if (
+        i + 2 < len &&
+        text[i] === '්' &&
+        text[i + 1] === '\u200D' &&
+        (text[i + 2] === 'ර' || text[i + 2] === 'ය')
+      ) {
+        base += text[i + 2] === 'ර' ? 'r' : 'y';
+        i += 3;
+      }
+
+      if (i < len && DIACRITIC_MAP[text[i]] !== undefined) {
+        result += base + DIACRITIC_MAP[text[i]];
+        i++;
+      } else {
+        result += base + 'a';
+      }
+
+      if (i < len && POST_MODIFIER_MAP[text[i]]) {
+        result += POST_MODIFIER_MAP[text[i]];
+        i++;
+      }
+    } else if (POST_MODIFIER_MAP[char]) {
+      result += POST_MODIFIER_MAP[char];
+      i++;
+    } else if (char === '\u200D' || char === '\u200C') {
+      i++;
     } else {
       result += char;
       i++;

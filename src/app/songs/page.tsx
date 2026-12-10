@@ -48,56 +48,61 @@ function SongsDirectoryContent() {
     setPage(1);
   }, [urlSearchParams]);
 
-  // Fetch from /api/songs
+  // Fetch from /api/songs (debounced + AbortController to prevent keystroke storms & races)
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
     setIsLoading(true);
 
-    const params = new URLSearchParams();
-    params.set('page', page.toString());
-    params.set('limit', '18');
-    if (searchQuery.trim()) params.set('search', searchQuery.trim());
-    if (selectedGenre !== 'ALL') params.set('genre', selectedGenre);
-    if (selectedEra !== 'ALL') params.set('era', selectedEra);
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams();
+      params.set('page', page.toString());
+      params.set('limit', '18');
+      if (searchQuery.trim()) params.set('search', searchQuery.trim());
+      if (selectedGenre !== 'ALL') params.set('genre', selectedGenre);
+      if (selectedEra !== 'ALL') params.set('era', selectedEra);
 
-    fetch(`/api/songs?${params.toString()}`)
-      .then(res => res.json())
-      .then(data => {
-        if (isMounted && data.success) {
-          const list: Song[] = data.songs || [];
-          setSongs(list);
-          setTotalPages(Math.max(1, data.totalPages || 1));
-          setTotalCount(data.total ?? list.length);
-        }
-      })
-      .catch(err => {
-        console.error('API song load error:', err);
-        // Fallback to local mock songs
-        const local = MOCK_SONGS.filter(s => {
-          const matchGenre = selectedGenre === 'ALL' || s.genre.toLowerCase().includes(selectedGenre.toLowerCase());
-          const matchEra =
-            selectedEra === 'ALL' ||
-            (selectedEra === 'GOLDEN' && s.releaseYear < 1980) ||
-            (selectedEra === '80S90S' && s.releaseYear >= 1980 && s.releaseYear < 2000) ||
-            (selectedEra === '2000S' && s.releaseYear >= 2000 && s.releaseYear < 2015) ||
-            (selectedEra === 'MODERN' && s.releaseYear >= 2015);
-          const matchQuery = !searchQuery.trim() || 
-            s.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            s.titleSi.includes(searchQuery) ||
-            matchesPhonetically(s.titleSi, searchQuery) ||
-            s.artists.some(a => a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) || matchesPhonetically(a.nameSi, searchQuery));
-          return matchGenre && matchEra && matchQuery;
+      fetch(`/api/songs?${params.toString()}`, { signal: controller.signal })
+        .then(res => res.json())
+        .then(data => {
+          if (isMounted && data.success) {
+            const list: Song[] = data.songs || [];
+            setSongs(list);
+            setTotalPages(Math.max(1, data.totalPages || 1));
+            setTotalCount(data.total ?? list.length);
+          }
+        })
+        .catch(err => {
+          if (err?.name === 'AbortError') return;
+          console.error('API song load error:', err);
+          const local = MOCK_SONGS.filter(s => {
+            const matchGenre = selectedGenre === 'ALL' || s.genre.toLowerCase().includes(selectedGenre.toLowerCase());
+            const matchEra =
+              selectedEra === 'ALL' ||
+              (selectedEra === 'GOLDEN' && s.releaseYear < 1980) ||
+              (selectedEra === '80S90S' && s.releaseYear >= 1980 && s.releaseYear < 2000) ||
+              (selectedEra === '2000S' && s.releaseYear >= 2000 && s.releaseYear < 2015) ||
+              (selectedEra === 'MODERN' && s.releaseYear >= 2015);
+            const matchQuery = !searchQuery.trim() ||
+              s.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              s.titleSi.includes(searchQuery) ||
+              matchesPhonetically(s.titleSi, searchQuery) ||
+              s.artists.some(a => a.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) || matchesPhonetically(a.nameSi, searchQuery));
+            return matchGenre && matchEra && matchQuery;
+          });
+          setSongs(local);
+          setTotalPages(1);
+          setTotalCount(local.length);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
         });
-        setSongs(local);
-        setTotalPages(1);
-        setTotalCount(local.length);
-      })
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+    }, searchQuery.trim() ? 220 : 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [searchQuery, selectedGenre, selectedEra, page]);
 

@@ -75,7 +75,7 @@ export function Footer() {
         <div>
           <h4 className="text-white font-semibold mb-3 uppercase tracking-wider text-[11px]">Heritage & Culture</h4>
           <p className="text-slate-400 leading-relaxed mb-4">
-            Preserving and organizing over 100,000 Sri Lankan musical compositions with high-fidelity Unicode standards and academic accuracy.
+            Preserving and organizing 1,095+ Sri Lankan musical compositions with high-fidelity Unicode standards and community-curated accuracy.
           </p>
           <div className="p-3 bg-white/5 border border-white/10 rounded-xl flex items-center gap-3">
             <Shield className="w-5 h-5 text-emerald-400 shrink-0" />

@@ -15,27 +15,37 @@ export default function ChordsHubPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
     setIsLoading(true);
-    const params = new URLSearchParams({ page: String(page), limit: '18' });
-    if (searchQuery.trim()) params.set('search', searchQuery.trim());
 
-    fetch(`/api/songs?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data.success) {
-          setSongs(data.songs || []);
-          setTotalPages(Math.max(1, data.totalPages || 1));
-          setTotalCount(data.total ?? 0);
-        }
-      })
-      .catch((err) => console.error('Chords catalog load error:', err))
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams({ page: String(page), limit: '18' });
+      if (searchQuery.trim()) params.set('search', searchQuery.trim());
+
+      fetch(`/api/songs?${params.toString()}`, { signal: controller.signal })
+        .then((res) => res.json())
+        .then((data) => {
+          if (isMounted && data.success) {
+            setSongs(data.songs || []);
+            setTotalPages(Math.max(1, data.totalPages || 1));
+            setTotalCount(data.total ?? 0);
+          }
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            console.error('Chords catalog load error:', err);
+          }
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
+    }, searchQuery.trim() ? 220 : 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [searchQuery, page]);
 

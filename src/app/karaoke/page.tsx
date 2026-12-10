@@ -14,30 +14,37 @@ export default function KaraokeHubPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
     setIsLoading(true);
-    const params = new URLSearchParams({ page: String(page), limit: audioOnly ? '100' : '18' });
-    if (searchQuery.trim()) params.set('search', searchQuery.trim());
 
-    fetch(`/api/songs?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data.success) {
-          let list: Song[] = data.songs || [];
-          if (audioOnly) {
-            list = list.filter((s) => Boolean(s.audioUrl));
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams({ page: String(page), limit: '18' });
+      if (searchQuery.trim()) params.set('search', searchQuery.trim());
+      if (audioOnly) params.set('audioOnly', 'true');
+
+      fetch(`/api/songs?${params.toString()}`, { signal: controller.signal })
+        .then((res) => res.json())
+        .then((data) => {
+          if (isMounted && data.success) {
+            setSongs(data.songs || []);
+            setTotalPages(Math.max(1, data.totalPages || 1));
           }
-          setSongs(list);
-          setTotalPages(audioOnly ? 1 : Math.max(1, data.totalPages || 1));
-        }
-      })
-      .catch((err) => console.error('Karaoke catalog load error:', err))
-      .finally(() => {
-        if (isMounted) setIsLoading(false);
-      });
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            console.error('Karaoke catalog load error:', err);
+          }
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
+    }, searchQuery.trim() ? 220 : 0);
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [searchQuery, audioOnly, page]);
 

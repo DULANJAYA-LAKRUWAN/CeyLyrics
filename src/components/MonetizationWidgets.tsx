@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, Check, Crown, ExternalLink, Guitar, Sparkles, Volume2 } from 'lucide-react';
 import { getAffiliateGear } from '@/lib/monetizationData';
+import { useProStatusContext } from '@/components/ProStatusProvider';
 
 export interface ProStatusState {
   loaded: boolean;
@@ -12,30 +13,32 @@ export interface ProStatusState {
 }
 
 export function useProStatus(): ProStatusState {
-  const [state, setState] = useState<ProStatusState>({ loaded: false, isPro: false });
+  const ctx = useProStatusContext();
+  const [fallback, setFallback] = useState<ProStatusState>({ loaded: false, isPro: false });
 
   useEffect(() => {
+    if (ctx) return;
     let active = true;
     fetch('/api/pro/status')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
-        setState({
+        setFallback({
           loaded: true,
           isPro: Boolean(data?.isPro),
           plan: data?.session?.plan,
         });
       })
       .catch(() => {
-        if (active) setState({ loaded: true, isPro: false });
+        if (active) setFallback({ loaded: true, isPro: false });
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [ctx]);
 
-  return state;
+  return ctx ?? fallback;
 }
 
 export function AdSlot({ slotLabel = 'Sponsored · Music Partners', compact = false }: { slotLabel?: string; compact?: boolean }) {
@@ -57,7 +60,7 @@ export function AdSlot({ slotLabel = 'Sponsored · Music Partners', compact = fa
           {slotLabel}
         </span>
         <p className="text-xs text-slate-300">
-          Keep CeyLyrics free for 100,000+ Sri Lankan music lovers — or remove all ads &amp; unlock PDF Chord Sheets.
+          Keep CeyLyrics free for Sri Lankan music lovers — or remove all ads &amp; unlock PDF Chord Sheets.
         </p>
       </div>
       <Link
